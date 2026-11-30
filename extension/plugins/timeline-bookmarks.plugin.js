@@ -20,10 +20,10 @@ const plugin = {
   name: 'Timeline Bookmarks',
   description: 'Save notes at exact moments in a video, see them on the timeline, and jump back from a list in the player.',
   version: '1.0.0',
-  authors: ['Antinity'],
+  authors: ['Dreamrela'],
   options: {
-    shortcut: { type: 'string', label: 'Add bookmark shortcut', default: 'b',
-      tooltip: 'A single key pressed while watching. Avoid keys YouTube already uses, such as K, J, L, F, M, C, or T. Leave empty to turn the shortcut off.' },
+    shortcut: { type: 'shortcut', label: 'Add bookmark shortcut', default: 'B',
+      tooltip: 'Click the field, then press the keys you want, for example Ctrl+Alt+B. Press Backspace to turn the shortcut off.' },
     showMarkers: { type: 'boolean', label: 'Show markers on the timeline', default: true },
     accent: { type: 'color', label: 'Accent color', default: '#ffc83d' },
     promptForNote: { type: 'boolean', label: 'Open the list after adding a bookmark', default: false,

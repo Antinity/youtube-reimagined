@@ -1,20 +1,51 @@
 /* The panel sits on top of video, so it keeps a fixed dark palette in light and dark YouTube themes. */
 .yr-tb-button, .yr-tb-panel, .yr-tb-toast, .yr-tb-markers { --yr-tb-accent: #ffc83d; }
 
-.yr-tb-button svg { inline-size: 100%; block-size: 100%; fill: #fff; opacity: 0.9; }
-.yr-tb-button:hover svg, .yr-tb-button[aria-expanded='true'] svg { opacity: 1; }
-.yr-tb-button[aria-expanded='true'] svg, .yr-tb-button[data-has-bookmarks] svg { fill: var(--yr-tb-accent); }
+/*
+ * The button is deliberately not a .ytp-button. YouTube and other plugins (such as Old Player Controls)
+ * resize, offset, and restyle every .ytp-button and every svg in the right controls, which broke the icon.
+ */
+.html5-video-player .yr-tb-button.yr-tb-button {
+  all: unset !important;
+  box-sizing: border-box !important;
+  display: inline-grid !important;
+  flex: none !important;
+  place-items: center !important;
+  align-self: center !important;
+  inline-size: 40px !important;
+  block-size: 40px !important;
+  vertical-align: middle !important;
+  border-radius: 50% !important;
+  cursor: pointer !important;
+}
+.html5-video-player.ytp-big-mode .yr-tb-button.yr-tb-button { inline-size: 48px !important; block-size: 48px !important; }
+.html5-video-player .yr-tb-button.yr-tb-button:hover,
+.html5-video-player .yr-tb-button.yr-tb-button[aria-expanded='true'] { background: rgb(255 255 255 / 14%) !important; }
+.html5-video-player .yr-tb-button.yr-tb-button:focus-visible { outline: 2px solid #fff !important; outline-offset: -2px !important; }
+.html5-video-player .yr-tb-button.yr-tb-button svg {
+  display: block !important;
+  position: static !important;
+  inline-size: 24px !important;
+  block-size: 24px !important;
+  fill: #fff !important;
+  opacity: 0.9 !important;
+  pointer-events: none !important;
+}
+.html5-video-player.ytp-big-mode .yr-tb-button.yr-tb-button svg { inline-size: 28px !important; block-size: 28px !important; }
+.html5-video-player .yr-tb-button.yr-tb-button:hover svg { opacity: 1 !important; }
+.html5-video-player .yr-tb-button.yr-tb-button[data-has-bookmarks] svg,
+.html5-video-player .yr-tb-button.yr-tb-button[aria-expanded='true'] svg { fill: var(--yr-tb-accent) !important; }
 
-/* Timeline markers never intercept the pointer, so scrubbing and previews behave as usual. */
-.yr-tb-markers { position: absolute; inset: 0; z-index: 39; pointer-events: none; }
+/* Slim ticks that poke just past the bar: easy to spot, never in the way. They ignore the pointer. */
+.yr-tb-markers { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
 .yr-tb-marker {
   position: absolute;
   inset-block: -3px;
-  inline-size: 4px;
-  margin-inline-start: -2px;
+  inline-size: 3px;
+  margin-inline-start: -1.5px;
   border-radius: 2px;
   background: var(--yr-tb-accent);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
 }
 
 .yr-tb-panel {
@@ -95,7 +126,6 @@
   font-size: 12px;
   font-weight: 600;
   line-height: 20px;
-  text-transform: uppercase;
 }
 
 .yr-tb-list {

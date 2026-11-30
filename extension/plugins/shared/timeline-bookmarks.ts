@@ -1,4 +1,5 @@
 import { browser } from 'wxt/browser';
+import { shortcutFromEvent } from '@/plugin-engine/shortcut';
 import styles from './timeline-bookmarks.css?inline';
 
 export interface TimelineBookmarkSettings {
@@ -76,11 +77,6 @@ function formatTime(seconds: number) {
   return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
 }
 
-function normalizeShortcut(value: string) {
-  const key = value.trim();
-  return [...key].length === 1 ? key.toLowerCase() : '';
-}
-
 function isEditable(target: EventTarget | undefined | null) {
   return target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'));
 }
@@ -123,8 +119,8 @@ export function mountTimelineBookmarks(initial: TimelineBookmarkSettings) {
 
   const style = element('style', undefined, styles);
 
-  const toggle = button('ytp-button yr-tb-button');
-  const toggleIcon = svgIcon(icons.outline, '-6 -6 36 36');
+  const toggle = button('yr-tb-button');
+  const toggleIcon = svgIcon(icons.outline);
   toggle.append(toggleIcon.svg);
   toggle.setAttribute('aria-haspopup', 'dialog');
   toggle.setAttribute('aria-expanded', 'false');
@@ -172,13 +168,13 @@ export function mountTimelineBookmarks(initial: TimelineBookmarkSettings) {
 
   function applySettings() {
     for (const node of [toggle, markers, panel, toast]) node.style.setProperty('--yr-tb-accent', settings.accent);
-    const key = normalizeShortcut(settings.shortcut);
+    const key = settings.shortcut;
     addKey.textContent = key;
     addKey.hidden = !key;
-    toggle.title = key ? `Bookmarks (${key.toUpperCase()})` : 'Bookmarks';
+    toggle.title = key ? `Bookmarks (${key})` : 'Bookmarks';
     toggle.setAttribute('aria-label', toggle.title);
     empty.textContent = key
-      ? `No bookmarks yet. Press ${key.toUpperCase()} or use the button above to save this moment.`
+      ? `No bookmarks yet. Press ${key} or use the button above to save this moment.`
       : 'No bookmarks yet. Use the button above to save this moment.';
   }
 
@@ -434,10 +430,8 @@ export function mountTimelineBookmarks(initial: TimelineBookmarkSettings) {
   });
 
   window.addEventListener('keydown', (event) => {
-    const key = normalizeShortcut(settings.shortcut);
-    if (!attachment || !key || event.defaultPrevented || event.isComposing || event.repeat
-      || event.ctrlKey || event.altKey || event.metaKey || event.key.toLowerCase() !== key
-      || isEditable(event.composedPath()[0])) return;
+    if (!attachment || !settings.shortcut || event.defaultPrevented || event.isComposing || event.repeat
+      || isEditable(event.composedPath()[0]) || shortcutFromEvent(event) !== settings.shortcut) return;
     event.preventDefault();
     event.stopPropagation();
     add();

@@ -1,6 +1,7 @@
-import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { PluginOption, PluginOptions, PluginOptionValue, PluginSettings } from '@/plugin-engine';
 import { isValidOptionValue } from '@/plugin-engine/options';
+import { shortcutFromEvent } from '@/plugin-engine/shortcut';
 import { AppIcon } from './Icon';
 import './option-help.css';
 
@@ -27,6 +28,35 @@ export function Checkbox({ id, checked, label, disabled, onSave }: {
     }} />;
 }
 
+// Click the field, then press the keys. Backspace or Delete clears it and Escape cancels.
+function ShortcutField({ id, label, value, onSave }: {
+  id: string;
+  label: string;
+  value: string;
+  onSave: (value: string) => Promise<boolean>;
+}) {
+  const [recording, setRecording] = useState(false);
+  return <input id={id} type="text" readOnly className="shortcut-field" aria-label={`${label}. Press the keys to record a shortcut.`}
+    value={recording ? 'Press keys\u2026' : value || 'Not set'}
+    onFocus={() => setRecording(true)}
+    onBlur={() => setRecording(false)}
+    onKeyDown={(event) => {
+      if (event.key === 'Tab') return;
+      event.preventDefault();
+      event.stopPropagation();
+      const input = event.currentTarget;
+      if (event.key === 'Escape') {
+        input.blur();
+        return;
+      }
+      const bare = !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey;
+      const next = bare && (event.key === 'Backspace' || event.key === 'Delete') ? '' : shortcutFromEvent(event.nativeEvent);
+      if (next === undefined) return;
+      void onSave(next);
+      input.blur();
+    }} />;
+}
+
 function OptionInput({ id, option, value, onSave }: {
   id: string;
   option: PluginOption;
@@ -44,6 +74,9 @@ function OptionInput({ id, option, value, onSave }: {
 
   if (option.type === 'boolean') {
     return <Checkbox id={id} checked={value === true} onSave={onSave} />;
+  }
+  if (option.type === 'shortcut') {
+    return <ShortcutField id={id} label={option.label} value={String(value)} onSave={onSave} />;
   }
   if (option.type === 'color') {
     return <input id={id} ref={color} type="color" defaultValue={String(value)} onChange={async ({ currentTarget }) => {
