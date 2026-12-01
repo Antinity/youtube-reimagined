@@ -47,7 +47,7 @@
 | **Scroll to Change Speed** | Hold Ctrl by default and scroll over the player. Choose the modifier and adjustment size. |
 | **Scroll to Change Volume** | Scroll over selected player quadrants or hold a configurable modifier. The top quadrants are active by default. |
 | **Subscriptions Manager** | Open your subscriptions, search channels, switch to compact rows, and unsubscribe from selected channels or the full list after confirmation. |
-| **Timeline Bookmarks** | Save notes at exact moments in a video. Markers appear on the timeline, and a list in the player lets you jump back, edit notes, or undo a delete. Press B to bookmark, change the shortcut and accent color, and choose how far before a bookmark to start playback. |
+| **Timeline Bookmarks** | Save notes at exact moments in a video. Small markers appear on the timeline, and a list in the player lets you jump back, edit notes, or undo a delete. Videos with bookmarks get a bookmark icon on their thumbnails' menus. Record your own shortcut, pick an accent color, and choose whether bookmarks are kept until you delete them or removed automatically after a set time. |
 | **Videos Per Row** | Set separate desktop column counts for videos, Shorts, and Community posts. Adjust spacing, typography, search and watch layouts, and visibility filters. |
 | **Watched Overlay** | Mark thumbnails that have YouTube watch progress. |
 | **YouTube Font** | Choose a preset such as Inter or provide an HTTPS font file URL. |

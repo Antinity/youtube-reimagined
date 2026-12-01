@@ -36,17 +36,22 @@
 .html5-video-player .yr-tb-button.yr-tb-button[data-has-bookmarks] svg,
 .html5-video-player .yr-tb-button.yr-tb-button[aria-expanded='true'] svg { fill: var(--yr-tb-accent) !important; }
 
-/* Slim ticks that poke just past the bar: easy to spot, never in the way. They ignore the pointer. */
+/* Small diamonds centred on the bar: easy to spot on any video, unlike the round playhead, and never in the way. */
 .yr-tb-markers { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
 .yr-tb-marker {
   position: absolute;
-  inset-block: -3px;
-  inline-size: 3px;
-  margin-inline-start: -1.5px;
-  border-radius: 2px;
+  inset-block-start: 50%;
+  inline-size: 6px;
+  block-size: 6px;
+  margin-inline-start: -3px;
+  margin-block-start: -3px;
+  border-radius: 1.5px;
   background: var(--yr-tb-accent);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 55%), 0 1px 5px rgb(0 0 0 / 45%);
+  transform: rotate(45deg);
+  transition: transform 0.15s;
 }
+.ytp-progress-bar-container:hover .yr-tb-marker { transform: rotate(45deg) scale(1.3); }
 
 .yr-tb-panel {
   position: absolute;
@@ -228,5 +233,5 @@
 .yr-tb-toast-action[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .yr-tb-toast { transition: none; }
+  .yr-tb-toast, .yr-tb-marker { transition: none; }
 }

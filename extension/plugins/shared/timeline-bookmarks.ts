@@ -1,6 +1,8 @@
-import { browser } from 'wxt/browser';
 import { shortcutFromEvent } from '@/plugin-engine/shortcut';
 import styles from './timeline-bookmarks.css?inline';
+import {
+  byTime, maxBookmarks, maxNoteLength, videoIdPattern, type Bookmark, type BookmarkStore,
+} from './timeline-bookmarks-store';
 
 export interface TimelineBookmarkSettings {
   shortcut: string;
@@ -8,13 +10,6 @@ export interface TimelineBookmarkSettings {
   accent: string;
   promptForNote: boolean;
   leadIn: number;
-}
-
-interface Bookmark {
-  id: string;
-  time: number;
-  note: string;
-  created: number;
 }
 
 interface Attachment {
@@ -30,10 +25,6 @@ interface ToastAction {
   run(): void;
 }
 
-// Kept outside the `plugin:` prefix so resetting preferences never deletes saved bookmarks.
-const storagePrefix = 'timeline-bookmarks:';
-const maxBookmarks = 200;
-const maxNoteLength = 120;
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const icons = {
   outline: 'M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z',
@@ -81,27 +72,7 @@ function isEditable(target: EventTarget | undefined | null) {
   return target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'));
 }
 
-const storageKey = (videoId: string) => `${storagePrefix}${videoId}`;
-const byTime = (a: Bookmark, b: Bookmark) => a.time - b.time || a.created - b.created;
-
-function readBookmarks(value: unknown): Bookmark[] {
-  if (!Array.isArray(value)) return [];
-  const seen = new Set<string>();
-  return value.flatMap((item): Bookmark[] => {
-    if (!item || typeof item !== 'object') return [];
-    const { id, time, note, created } = item as Record<string, unknown>;
-    if (typeof id !== 'string' || seen.has(id) || typeof time !== 'number' || !Number.isFinite(time) || time < 0) return [];
-    seen.add(id);
-    return [{
-      id,
-      time: Math.floor(time),
-      note: typeof note === 'string' ? note.slice(0, maxNoteLength) : '',
-      created: typeof created === 'number' && Number.isFinite(created) ? created : 0,
-    }];
-  }).sort(byTime).slice(0, maxBookmarks);
-}
-
-export function mountTimelineBookmarks(initial: TimelineBookmarkSettings) {
+export function mountTimelineBookmarks(initial: TimelineBookmarkSettings, store: BookmarkStore) {
   let settings = initial;
   let attachment: Attachment | undefined;
   let bookmarks: Bookmark[] = [];
@@ -109,7 +80,6 @@ export function mountTimelineBookmarks(initial: TimelineBookmarkSettings) {
   let ready = false;
   let dirty = false;
   let loadToken = 0;
-  let writes: Promise<unknown> = Promise.resolve();
   let saveTimer = 0;
   let toastTimer = 0;
   let confirmTimer = 0;
@@ -199,19 +169,11 @@ export function mountTimelineBookmarks(initial: TimelineBookmarkSettings) {
     delete toast.dataset.interactive;
   }
 
-  function save(videoId: string, items: readonly Bookmark[]) {
-    const key = storageKey(videoId);
-    const snapshot = items.map((item) => ({ ...item }));
-    writes = writes
-      .then(() => (snapshot.length ? browser.storage.local.set({ [key]: snapshot }) : browser.storage.local.remove(key)))
-      .catch((error) => console.error('Could not save timeline bookmarks', error));
-  }
-
   function flushSave() {
     window.clearTimeout(saveTimer);
     if (!dirty || !attachment) return;
     dirty = false;
-    save(attachment.id, bookmarks);
+    void store.save(attachment.id, bookmarks);
   }
 
   function scheduleSave() {
@@ -223,9 +185,9 @@ export function mountTimelineBookmarks(initial: TimelineBookmarkSettings) {
   async function load(id: string) {
     const token = ++loadToken;
     try {
-      const values = await browser.storage.local.get(storageKey(id));
+      const items = await store.load(id);
       if (token !== loadToken) return;
-      bookmarks = readBookmarks(values[storageKey(id)]);
+      bookmarks = items;
       ready = true;
     } catch (error) {
       if (token !== loadToken) return;
@@ -240,7 +202,7 @@ export function mountTimelineBookmarks(initial: TimelineBookmarkSettings) {
     bookmarks = next.toSorted(byTime);
     window.clearTimeout(saveTimer);
     dirty = false;
-    save(attachment.id, bookmarks);
+    void store.save(attachment.id, bookmarks);
     render();
   }
 
@@ -437,15 +399,13 @@ export function mountTimelineBookmarks(initial: TimelineBookmarkSettings) {
     add();
   }, { capture: true, signal: lifetime.signal });
 
-  const onStorageChange: Parameters<typeof browser.storage.local.onChanged.addListener>[0] = (changes) => {
-    const change = attachment && changes[storageKey(attachment.id)];
-    if (!change || dirty) return;
-    const next = readBookmarks(change.newValue);
-    if (JSON.stringify(next) === JSON.stringify(bookmarks)) return;
-    bookmarks = next;
+  // Another tab (or the retention cleanup) changed this video's bookmarks.
+  const unwatch = store.watch((videoId, items) => {
+    if (!attachment || videoId !== attachment.id || dirty) return;
+    if (JSON.stringify(items) === JSON.stringify(bookmarks)) return;
+    bookmarks = items.slice();
     render();
-  };
-  browser.storage.local.onChanged.addListener(onStorageChange);
+  });
 
   applySettings();
 
@@ -468,7 +428,7 @@ export function mountTimelineBookmarks(initial: TimelineBookmarkSettings) {
   return {
     /** Returns false when the player controls are not ready yet so the caller can retry. */
     attach(player: HTMLElement, video: HTMLVideoElement, id: string) {
-      if (!/^[\w-]{11}$/.test(id)) {
+      if (!videoIdPattern.test(id)) {
         detach();
         return true;
       }
@@ -509,7 +469,7 @@ export function mountTimelineBookmarks(initial: TimelineBookmarkSettings) {
     dispose() {
       detach();
       lifetime.abort();
-      browser.storage.local.onChanged.removeListener(onStorageChange);
+      unwatch();
       window.clearTimeout(confirmTimer);
       style.remove();
     },
