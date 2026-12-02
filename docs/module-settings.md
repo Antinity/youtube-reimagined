@@ -32,6 +32,7 @@ Every entry needs a `type` and a non-empty `label`. Optional `tooltip` text appe
 | `boolean` | `true` or `false`. |
 | `string` | Text, including an empty string. Themes restrict the characters that can be used. |
 | `color` | Six-digit hex color such as `'#794f9e'`. |
+| `shortcut` | Keyboard shortcut such as `'Ctrl+Alt+B'`, or `''` for none. Plugins only. The popup shows a field that records the keys you press. Stored as modifiers in the order Ctrl, Alt, Shift, Meta, then one key: letters and digits in uppercase, other keys by name such as `F5`, `ArrowUp`, or `Space`. |
 | `select` | String key from `choices`, an object mapping stored values to labels. |
 | `number` | Finite number. Optional `min`, `max`, positive `step`, and boolean `integer`. |
 | `range` | Finite number with required `min` and `max`. Optional positive `step` (defaults to 1) and boolean `integer`. |

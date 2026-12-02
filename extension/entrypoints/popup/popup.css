@@ -294,6 +294,7 @@ legend { padding-inline: 3px; font-weight: 600; }
 }
 .option-control input[type='range'], .option-control select, .option-control input[type='text'] { max-width: 112px; }
 .option-control input[type='color'] { width: 38px; height: 30px; padding: 2px; }
+.option-control input.shortcut-field { width: 140px; max-width: 140px; text-align: center; cursor: pointer; caret-color: transparent; }
 .stepper input[type='number'] { width: 56px; appearance: textfield; text-align: center; }
 .stepper input::-webkit-inner-spin-button { appearance: none; }
 .stepper .icon-button { min-inline-size: 20px; }

@@ -1,0 +1,21 @@
+/* A small bookmark under the three-dot menu of any video that has saved bookmarks. */
+[data-yr-tb-anchor] { position: relative; }
+.yr-tb-card-badge {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 50%;
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  margin-inline-start: -12px;
+  color: var(--yr-tb-accent, #ffc83d);
+  cursor: default;
+}
+.yr-tb-card-badge svg {
+  inline-size: 17px;
+  block-size: 17px;
+  fill: currentcolor;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 25%));
+  pointer-events: none;
+}

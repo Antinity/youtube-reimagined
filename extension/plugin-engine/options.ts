@@ -1,3 +1,4 @@
+import { isValidShortcut } from './shortcut.ts';
 import type { PluginOption, PluginOptionValue } from './schema';
 
 export function isValidOptionValue(option: PluginOption, value: unknown): value is PluginOptionValue {
@@ -6,6 +7,8 @@ export function isValidOptionValue(option: PluginOption, value: unknown): value 
       return typeof value === 'boolean';
     case 'string':
       return typeof value === 'string';
+    case 'shortcut':
+      return isValidShortcut(value);
     case 'color':
       return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
     case 'select':

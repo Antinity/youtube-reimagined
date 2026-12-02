@@ -1,6 +1,6 @@
 import type { PluginContext } from '@/plugin-engine';
 
-const controls = '.ytp-chrome-top, .ytp-chrome-bottom, .ytp-popup, .ytp-contextmenu, button, [role="button"]';
+const controls = '.ytp-chrome-top, .ytp-chrome-bottom, .ytp-popup, .ytp-contextmenu, .yr-tb-panel, button, [role="button"]';
 
 export const modifierChoices = { ctrl: 'Control', alt: 'Alt', shift: 'Shift', meta: 'Meta (Command or Windows)' };
 

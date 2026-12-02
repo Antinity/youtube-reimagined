@@ -1,0 +1,237 @@
+/* The panel sits on top of video, so it keeps a fixed dark palette in light and dark YouTube themes. */
+.yr-tb-button, .yr-tb-panel, .yr-tb-toast, .yr-tb-markers { --yr-tb-accent: #ffc83d; }
+
+/*
+ * The button is deliberately not a .ytp-button. YouTube and other plugins (such as Old Player Controls)
+ * resize, offset, and restyle every .ytp-button and every svg in the right controls, which broke the icon.
+ */
+.html5-video-player .yr-tb-button.yr-tb-button {
+  all: unset !important;
+  box-sizing: border-box !important;
+  display: inline-grid !important;
+  flex: none !important;
+  place-items: center !important;
+  align-self: center !important;
+  inline-size: 40px !important;
+  block-size: 40px !important;
+  vertical-align: middle !important;
+  border-radius: 50% !important;
+  cursor: pointer !important;
+}
+.html5-video-player.ytp-big-mode .yr-tb-button.yr-tb-button { inline-size: 48px !important; block-size: 48px !important; }
+.html5-video-player .yr-tb-button.yr-tb-button:hover,
+.html5-video-player .yr-tb-button.yr-tb-button[aria-expanded='true'] { background: rgb(255 255 255 / 14%) !important; }
+.html5-video-player .yr-tb-button.yr-tb-button:focus-visible { outline: 2px solid #fff !important; outline-offset: -2px !important; }
+.html5-video-player .yr-tb-button.yr-tb-button svg {
+  display: block !important;
+  position: static !important;
+  inline-size: 24px !important;
+  block-size: 24px !important;
+  fill: #fff !important;
+  opacity: 0.9 !important;
+  pointer-events: none !important;
+}
+.html5-video-player.ytp-big-mode .yr-tb-button.yr-tb-button svg { inline-size: 28px !important; block-size: 28px !important; }
+.html5-video-player .yr-tb-button.yr-tb-button:hover svg { opacity: 1 !important; }
+.html5-video-player .yr-tb-button.yr-tb-button[data-has-bookmarks] svg,
+.html5-video-player .yr-tb-button.yr-tb-button[aria-expanded='true'] svg { fill: var(--yr-tb-accent) !important; }
+
+/* Small diamonds centred on the bar: easy to spot on any video, unlike the round playhead, and never in the way. */
+.yr-tb-markers { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
+.yr-tb-marker {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 6px;
+  block-size: 6px;
+  margin-inline-start: -3px;
+  margin-block-start: -3px;
+  border-radius: 1.5px;
+  background: var(--yr-tb-accent);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 55%), 0 1px 5px rgb(0 0 0 / 45%);
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+.ytp-progress-bar-container:hover .yr-tb-marker { transform: rotate(45deg) scale(1.3); }
+
+.yr-tb-panel {
+  position: absolute;
+  inset-inline-end: 12px;
+  inset-block-end: 64px;
+  z-index: 72;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(340px, calc(100% - 24px));
+  max-block-size: min(420px, calc(100% - 96px));
+  color: #fff;
+  background: rgb(24 24 27 / 95%);
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 50%);
+  font: 400 13px/1.4 Roboto, Arial, sans-serif;
+  text-align: start;
+  cursor: default;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.yr-tb-panel[hidden] { display: none; }
+.yr-tb-panel:focus { outline: none; }
+.ytp-fullscreen .yr-tb-panel { inset-block-end: 88px; }
+.yr-tb-panel :is(button, input) { font: inherit; color: inherit; }
+.yr-tb-panel :focus-visible { outline: 2px solid var(--yr-tb-accent); outline-offset: 1px; }
+
+.yr-tb-header { display: flex; align-items: center; gap: 8px; padding: 12px 8px 4px 14px; }
+.yr-tb-title { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.yr-tb-count {
+  min-inline-size: 20px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 14%);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+.yr-tb-spacer { flex: 1; }
+
+.yr-tb-icon-button {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.yr-tb-icon-button:hover { background: rgb(255 255 255 / 14%); }
+.yr-tb-icon-button svg { inline-size: 18px; block-size: 18px; fill: currentcolor; }
+
+.yr-tb-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 12px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--yr-tb-accent);
+  color: #111;
+  font-weight: 600;
+  cursor: pointer;
+}
+.yr-tb-add:hover { filter: brightness(1.08); }
+.yr-tb-add svg { inline-size: 18px; block-size: 18px; fill: currentcolor; }
+.yr-tb-add-label { flex: 1; text-align: start; font-variant-numeric: tabular-nums; }
+.yr-tb-key {
+  padding: 0 7px;
+  border-radius: 5px;
+  background: rgb(0 0 0 / 14%);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.yr-tb-list {
+  flex: 1;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0 6px 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.yr-tb-list:empty { display: none; }
+.yr-tb-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 8px;
+}
+.yr-tb-row:hover, .yr-tb-row:focus-within { background: rgb(255 255 255 / 7%); }
+.yr-tb-row[aria-current='true'] { box-shadow: inset 2px 0 0 var(--yr-tb-accent); background: rgb(255 255 255 / 5%); }
+
+.yr-tb-time {
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 10%);
+  color: var(--yr-tb-accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.yr-tb-time:hover { background: rgb(255 255 255 / 18%); }
+
+.yr-tb-note {
+  inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-overflow: ellipsis;
+}
+.yr-tb-note::placeholder { color: rgb(255 255 255 / 45%); }
+.yr-tb-note:focus { background: rgb(255 255 255 / 10%); outline: none; }
+
+.yr-tb-delete { opacity: 0; }
+.yr-tb-row:hover .yr-tb-delete, .yr-tb-row:focus-within .yr-tb-delete, .yr-tb-delete:focus-visible { opacity: 1; }
+@media (hover: none) { .yr-tb-delete { opacity: 1; } }
+
+.yr-tb-empty { margin: 0; padding: 4px 16px 16px; color: rgb(255 255 255 / 70%); }
+.yr-tb-empty[hidden], .yr-tb-footer[hidden] { display: none; }
+
+.yr-tb-footer { display: flex; justify-content: flex-end; padding: 0 12px 10px; }
+.yr-tb-clear {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: rgb(255 255 255 / 70%);
+  font-size: 12px;
+  cursor: pointer;
+}
+.yr-tb-clear:hover { background: rgb(255 255 255 / 10%); color: #fff; }
+.yr-tb-clear[data-confirming='true'] { color: #ff8a80; }
+
+.yr-tb-toast {
+  position: absolute;
+  inset-block-start: 56px;
+  inset-inline-start: 50%;
+  z-index: 73;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-inline-size: calc(100% - 24px);
+  box-sizing: border-box;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgb(24 24 27 / 92%);
+  color: #fff;
+  font: 500 13px/1.4 Roboto, Arial, sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-4px);
+  transition: opacity 0.15s, transform 0.15s;
+}
+.yr-tb-toast[data-visible='true'] { opacity: 1; transform: translateX(-50%); }
+.yr-tb-toast[data-visible='true'][data-interactive='true'] { pointer-events: auto; }
+.yr-tb-toast-action {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--yr-tb-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.yr-tb-toast-action[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .yr-tb-toast, .yr-tb-marker { transition: none; }
+}
