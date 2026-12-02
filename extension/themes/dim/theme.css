@@ -1,0 +1,43 @@
+/* Dim: applies when YouTube's appearance is Dark. */
+html[dark],
+html[dark] [dark] {
+    --yr-dim-bg: var(--yr-theme-tint, #15202b);
+    --yr-dim-raised: color-mix(in srgb, var(--yr-dim-bg) 88%, #ffffff);
+    --yr-dim-hover: color-mix(in srgb, var(--yr-dim-bg) 80%, #ffffff);
+    --yr-dim-deep: color-mix(in srgb, var(--yr-dim-bg) 85%, #000000);
+    --yr-dim-text: color-mix(in srgb, #ffffff calc(var(--yr-theme-text-brightness, 90) * 1%), #000000);
+    --yr-dim-text-secondary: color-mix(in srgb, var(--yr-dim-text) 65%, var(--yr-dim-bg));
+
+    --yt-spec-base-background: var(--yr-dim-bg);
+    --yt-spec-general-background-a: var(--yr-dim-bg);
+    --yt-spec-general-background-b: var(--yr-dim-deep);
+    --yt-spec-general-background-c: var(--yr-dim-raised);
+    --yt-spec-brand-background-solid: var(--yr-dim-bg);
+    --yt-spec-brand-background-primary: var(--yr-dim-bg);
+    --yt-spec-brand-background-secondary: var(--yr-dim-bg);
+    --yt-spec-header-background: var(--yr-dim-bg);
+    --yt-spec-raised-background: var(--yr-dim-raised);
+    --yt-spec-menu-background: var(--yr-dim-raised);
+    --yt-spec-badge-chip-background: var(--yr-dim-raised);
+    --yt-spec-button-chip-background: var(--yr-dim-raised);
+    --yt-spec-button-chip-background-hover: var(--yr-dim-hover);
+    --yt-spec-10-percent-layer: color-mix(in srgb, var(--yr-dim-text) 14%, transparent);
+
+    --yt-spec-text-primary: var(--yr-dim-text);
+    --yt-spec-text-secondary: var(--yr-dim-text-secondary);
+    --yt-spec-text-disabled: color-mix(in srgb, var(--yr-dim-text) 40%, var(--yr-dim-bg));
+    --yt-spec-icon-active-other: var(--yr-dim-text);
+    --yt-spec-icon-inactive: var(--yr-dim-text-secondary);
+}
+
+html[dark],
+html[dark] body,
+html[dark] ytd-app {
+    background-color: var(--yr-dim-bg);
+}
+
+html[dark] ytd-popup-container tp-yt-paper-dialog,
+html[dark] tp-yt-paper-listbox,
+html[dark] ytd-menu-popup-renderer {
+    background-color: var(--yr-dim-raised);
+}

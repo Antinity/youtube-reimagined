@@ -1,0 +1,65 @@
+/* AMOLED Black: applies when YouTube's appearance is Dark. */
+html[dark],
+html[dark] [dark] {
+    --yr-amoled-raised: color-mix(in srgb, #1a1a1a calc(var(--yr-theme-raised-gray, 0) * 100%), #000000);
+    --yr-amoled-hover: color-mix(in srgb, #262626 calc(var(--yr-theme-raised-gray, 0) * 100%), #141414);
+
+    --yt-spec-base-background: #000000;
+    --yt-spec-general-background-a: #000000;
+    --yt-spec-general-background-b: #000000;
+    --yt-spec-general-background-c: #000000;
+    --yt-spec-brand-background-solid: #000000;
+    --yt-spec-brand-background-primary: #000000;
+    --yt-spec-brand-background-secondary: #000000;
+    --yt-spec-header-background: #000000;
+    --yt-spec-static-brand-black: #000000;
+    --yt-spec-black-1: #000000;
+    --yt-spec-black-2: #000000;
+    --yt-spec-black-3: #000000;
+    --yt-spec-black-4: #000000;
+
+    --yt-spec-raised-background: var(--yr-amoled-raised);
+    --yt-spec-menu-background: var(--yr-amoled-raised);
+    --yt-spec-inverted-background: #f1f1f1;
+    --yt-spec-badge-chip-background: #1a1a1a;
+    --yt-spec-button-chip-background: #1a1a1a;
+    --yt-spec-button-chip-background-hover: #2a2a2a;
+    --yt-spec-touch-response: #ffffff;
+    --yt-spec-10-percent-layer: rgba(255, 255, 255, 0.12);
+    --yt-spec-suggested-action: color-mix(in srgb, var(--yr-theme-accent, #ff0033) 25%, transparent);
+
+    --yt-spec-call-to-action: var(--yr-theme-accent, #ff0033);
+    --yt-spec-themed-blue: var(--yr-theme-accent, #ff0033);
+    --yt-spec-brand-link-text: var(--yr-theme-accent, #ff0033);
+    --yt-spec-brand-icon-active: var(--yr-theme-accent, #ff0033);
+    --yt-spec-brand-button-background: var(--yr-theme-accent, #ff0033);
+    --yt-spec-static-brand-red: var(--yr-theme-accent, #ff0033);
+    --yt-spec-red-indicator: var(--yr-theme-accent, #ff0033);
+}
+
+html[dark],
+html[dark] body,
+html[dark] ytd-app {
+    background-color: #000000;
+}
+
+html[dark] ytd-popup-container tp-yt-paper-dialog,
+html[dark] tp-yt-paper-listbox,
+html[dark] ytd-menu-popup-renderer {
+    background-color: var(--yr-amoled-raised);
+}
+
+/* Player progress bar */
+html[dark] .ytp-play-progress,
+html[dark] .ytp-swatch-background-color {
+    background: var(--yr-theme-accent, #ff0033);
+}
+
+html[dark] .ytp-scrubber-button.ytp-swatch-background-color {
+    background: var(--yr-theme-accent, #ff0033);
+}
+
+/* Video thumbnail resume bar */
+html[dark] ytd-thumbnail-overlay-resume-playback-renderer #progress {
+    background-color: var(--yr-theme-accent, #ff0033);
+}
