@@ -1,0 +1,26 @@
+.yr-sc-bar {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  block-size: 16px;
+  padding-block-start: 11px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+.yr-sc-bar[hidden] { display: none; }
+.yr-sc-track {
+  position: relative;
+  block-size: 5px;
+  background: rgb(255 255 255 / 30%);
+  transform-origin: bottom;
+  transition: transform 0.1s;
+}
+.yr-sc-bar:hover .yr-sc-track, .yr-sc-bar[data-yr-sc-dragging] .yr-sc-track { transform: scaleY(1.6); }
+.yr-sc-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 0;
+  background: var(--yr-sc-color, #f00);
+}
