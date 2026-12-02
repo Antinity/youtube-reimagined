@@ -4,6 +4,12 @@ import type { ValidatedBackup } from '@/data/validate';
 import type { RestoreMode } from '@/data/restore';
 import { useConfirm } from './Confirm';
 
+function bookmarkSummary(bookmarks: NonNullable<ValidatedBackup['bookmarks']>) {
+  const videos = Object.keys(bookmarks).length;
+  const total = Object.values(bookmarks).reduce((sum, items) => sum + items.length, 0);
+  return `${total} bookmark${total === 1 ? '' : 's'} on ${videos} video${videos === 1 ? '' : 's'}`;
+}
+
 export default function DataManagement({ openMods, focusImport }: { openMods: () => void; focusImport: boolean }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -33,7 +39,7 @@ export default function DataManagement({ openMods, focusImport }: { openMods: ()
       <h2 id="backup-heading">Backup &amp; Restore</h2>
       <div className="secondary">
         <p>A settings backup includes</p>
-        <ul><li>App and module settings</li><li>Installed plugins and themes</li></ul>
+        <ul><li>App and module settings</li><li>Installed plugins and themes</li><li>Timeline bookmarks</li></ul>
       </div>
       <div className="transfer-actions">
         <button className="primary" autoFocus={focusImport} disabled={busy} onClick={() => fileInput.current?.click()}>Import Settings</button>
@@ -65,6 +71,7 @@ export default function DataManagement({ openMods, focusImport }: { openMods: ()
       <legend>Restore preview</legend>
       <p>{backup.plugins.length} plugin configurations, {backup.themes.length} theme configurations</p>
       <p>Selected theme: {backup.preferences.selectedTheme ?? 'No theme'}</p>
+      {backup.bookmarks && <p>{bookmarkSummary(backup.bookmarks)}</p>}
       {backup.preferences.appearance && <p>App theme: {backup.preferences.appearance}</p>}
       {backup.preferences.pauseMods !== undefined && <p>Pause all mods: {backup.preferences.pauseMods ? 'On' : 'Off'}</p>}
       <details>

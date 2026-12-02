@@ -14,19 +14,21 @@ To install a theme, use **Import a theme**, choose a theme ZIP, and click **Inst
 
 ## Back up or restore
 
-In **Data management**, choose **Export configuration** to save a JSON backup of the current preferences, module settings, and installed plugin and theme files, including theme previews. **Export user modules** creates a ZIP of the installed modules. Use the ZIP to transfer source files and the JSON when you want to restore your configuration.
+In **Data management**, choose **Export configuration** to save a JSON backup of the current preferences, module settings, and installed plugin and theme files, including theme previews, and your Timeline Bookmarks. **Export user modules** creates a ZIP of the installed modules. Use the ZIP to transfer source files and the JSON when you want to restore your configuration.
 
 1. Under **Choose configuration backup**, select a JSON backup and review its preview.
 2. Choose **Merge** to apply the backup while keeping modules absent from it, or **Replace** to remove installed modules absent from the backup and replace the saved preferences. For matching user modules, both modes use the backup’s copy.
 3. Leave **Enable third-party plugins marked enabled in this backup** unchecked unless you trust those scripts and want to run them. Click **Restore configuration**.
+
+Timeline Bookmarks follow the same choice. **Merge** combines each video’s bookmarks with the ones already saved. **Replace** replaces all saved bookmarks with the backup’s. With **Replace**, a backup made without bookmarks leaves your existing bookmarks alone.
 
 Validation errors identify the affected field or file and include a source location where available. A backup that fails validation leaves the current configuration intact.
 
 ## Reset or remove data
 
 - **Reset [module name] settings** in a module’s settings restores its defaults.
-- **Reset preferences** restores default settings and selections while keeping installed modules.
+- **Reset preferences** restores default settings and selections while keeping installed modules and saved Timeline Bookmarks.
 - **Remove user modules** removes imported plugins and themes and their settings.
-- **Reset all data** clears the extension’s saved configuration and installed modules.
+- **Reset all data** clears the extension’s saved configuration, installed modules, and Timeline Bookmarks.
 
 Each reset asks for confirmation.

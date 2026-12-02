@@ -10,13 +10,13 @@ export interface Bookmark {
 export type BookmarkStore = ReturnType<typeof createBookmarkStore>;
 
 // Kept outside the `plugin:` prefix so resetting preferences never deletes saved bookmarks.
-const storagePrefix = 'timeline-bookmarks:';
+export const storagePrefix = 'timeline-bookmarks:';
 const dayMilliseconds = 86_400_000;
 export const maxBookmarks = 200;
 export const maxNoteLength = 120;
 export const videoIdPattern = /^[\w-]{11}$/;
 
-const storageKey = (videoId: string) => `${storagePrefix}${videoId}`;
+export const storageKey = (videoId: string) => `${storagePrefix}${videoId}`;
 export const byTime = (a: Bookmark, b: Bookmark) => a.time - b.time || a.created - b.created;
 
 export function readBookmarks(value: unknown): Bookmark[] {

@@ -4,7 +4,7 @@ YouTube Reimagined runs in your browser. The bundled extension does not include 
 
 ## Data on your device
 
-The extension uses browser-local storage for your preferences, enabled plugins, selected theme, module settings, and imported plugin and theme files, including theme previews. It may also store module errors to display them in the popup. On supported Chromium browsers, temporary data in browser session storage helps coordinate imported plugins.
+The extension uses browser-local storage for your preferences, enabled plugins, selected theme, module settings, and imported plugin and theme files, including theme previews. It may also store module errors to display them in the popup. Timeline Bookmarks saves the bookmark times and notes for each video locally. On supported Chromium browsers, temporary data in browser session storage helps coordinate imported plugins.
 
 Settings backups and mods archives are created on your device when you export them. A settings backup can contain your preferences and installed module files. Anyone you share that file with can read its contents.
 
@@ -22,7 +22,7 @@ Links to GitHub and Discord open those services in a browser tab. Those services
 
 ## Delete your data
 
-Use **Settings → Reset → More reset options → Reset all data** to clear saved configuration and imported modules from the extension. You can also uninstall the extension to remove its browser-local data. Delete exported backups or mods archives separately.
+Use **Settings → Reset → More reset options → Reset all data** to clear saved configuration, imported modules, and Timeline Bookmarks from the extension. **Reset preferences** keeps your bookmarks. You can also uninstall the extension to remove its browser-local data. Delete exported backups or mods archives separately.
 
 ## Questions
 
