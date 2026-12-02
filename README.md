@@ -86,7 +86,7 @@ Download a ZIP from [GitHub Releases](https://github.com/Antinity/YouTube-Reimag
 
 ### Chrome
 
-1. Download and extract `youtube-reimagined-1.0.0-chrome.zip` to a permanent folder.
+1. Download and extract the `…-chrome.zip` file from the release (for example `youtube-reimagined-1.5.0-chrome.zip`) to a permanent folder.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
 4. Open YouTube and select **YouTube Reimagined** in the browser’s Extensions menu. Refresh any YouTube tabs that were already open.
@@ -95,7 +95,7 @@ The extension targets `www.youtube.com` and `m.youtube.com`. Playback controls a
 
 ### Firefox
 
-1. Download and extract `youtube-reimagined-1.0.0-firefox.zip`.
+1. Download and extract the `…-firefox.zip` file from the release (for example `youtube-reimagined-1.5.0-firefox.zip`).
 2. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select the extracted `manifest.json`.
 3. Firefox removes temporary add-ons when it closes. Repeat the installation after restarting Firefox.
 
