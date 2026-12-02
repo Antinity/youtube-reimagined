@@ -16,6 +16,7 @@ If the popup shows a stale module list after an edit, close and reopen it. If an
 | Command | Purpose |
 | --- | --- |
 | `npm run compile` | Check TypeScript. |
+| `npm test` | Run unit tests with Vitest. |
 | `npm run build` | Build for Chrome into `.output/chrome-mv3`. |
 | `npm run zip` | Package the Chrome extension. |
 | `npm run dev:firefox` | Run WXT in Firefox development mode. |
