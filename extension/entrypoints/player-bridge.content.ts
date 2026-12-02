@@ -1,4 +1,5 @@
 import { youtubePlayerMatches } from '@/youtube';
+import { describeTrack, pickOriginalTrack } from '@/plugins/shared/playback-behavior';
 
 interface YouTubePlayer extends HTMLElement {
   getVideoData?(): { video_id?: string } | null;
@@ -8,6 +9,9 @@ interface YouTubePlayer extends HTMLElement {
   setVolume?(level: number): void;
   isMuted?(): boolean;
   unMute?(): void;
+  getAvailableAudioTracks?(): unknown[];
+  getAudioTrack?(): unknown;
+  setAudioTrack?(track: unknown): void;
 }
 
 const heights = new Map(Object.entries({
@@ -45,6 +49,17 @@ export default defineContentScript({
           player.setVolume(Number(value));
           if (unmute === 'unmute') player.unMute?.();
           request.preventDefault();
+        }
+        if (command === 'original-audio' && player.getAvailableAudioTracks && player.setAudioTrack) {
+          const tracks = player.getAvailableAudioTracks();
+          const index = Array.isArray(tracks) ? pickOriginalTrack(tracks.map(describeTrack)) : -1;
+          if (index >= 0) {
+            const wanted = tracks[index];
+            const current = player.getAudioTrack?.();
+            const same = describeTrack(current).id !== '' && describeTrack(current).id === describeTrack(wanted).id;
+            if (!same) player.setAudioTrack(wanted);
+            player.dispatchEvent(new CustomEvent('yr:player-response', { detail: same ? 'ok' : 'set' }));
+          }
         }
         if (command === 'quality' && player.setPlaybackQualityRange) {
           const quality = value === 'auto' ? 'auto' : closestQuality(player.getAvailableQualityLevels?.(), value);

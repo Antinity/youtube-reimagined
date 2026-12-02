@@ -20,6 +20,11 @@ function readPlayerResponse(player: HTMLElement, command: string) {
   return response;
 }
 
+/** Sends a command to the page player and returns its reply, or undefined when it did not answer. */
+export function requestPlayerResponse(player: HTMLElement, command: string) {
+  return readPlayerResponse(player, command);
+}
+
 export function getPlayerVolume(player: HTMLElement, video: HTMLVideoElement) {
   if (video.muted) return 0;
   // YouTube can scale the media element's volume independently of the slider.
