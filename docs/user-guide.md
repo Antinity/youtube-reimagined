@@ -12,6 +12,10 @@ Imported JavaScript requires Chromium 135 or later. On Chromium 138 or later, op
 
 To install a theme, use **Import a theme**, choose a theme ZIP, and click **Install theme**. Select it once installed. Existing standalone `.css` and `.theme.css` files in the extension’s supported formats still work. See [theme development](theme-development.md) for the accepted formats. When an imported module ID already exists, review the replacement prompt. Bundled IDs are reserved.
 
+## Bookmarks
+
+When Timeline Bookmarks is on, or you have saved bookmarks, the popup shows a **Bookmarks** page. It lists bookmarks from every video. Search by note or video ID, click a bookmark to open that moment in a new tab, or delete bookmarks one at a time or for a whole video. **Export Markdown** and **Export JSON** download all your bookmarks.
+
 ## Back up or restore
 
 In **Data management**, choose **Export configuration** to save a JSON backup of the current preferences, module settings, and installed plugin and theme files, including theme previews, and your Timeline Bookmarks. **Export user modules** creates a ZIP of the installed modules. Use the ZIP to transfer source files and the JSON when you want to restore your configuration.

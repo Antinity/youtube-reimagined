@@ -34,33 +34,49 @@
 
 | Plugin | What you can customize |
 | --- | --- |
-| **Comment Plus** | Search loaded desktop comment threads and optionally sort by newest when a video opens. |
+| **Comment Plus** | Search loaded desktop comment threads and optionally sort by newest when a video opens. Optionally show channel names instead of @handles where YouTube provides them. |
 | **Custom Progress Bar** | Pick solid colors or a gradient, give the timeline or playhead a custom image, or use the Nyan Cat preset. |
+| **Declutter** | Hide end-screen cards, the end-of-video suggestion wall, the channel watermark, information panels, AI summaries, and Premium upsells. Optionally dismiss sign-in prompts and turn off thumbnail hover previews. |
 | **Default Video Quality** | Set separate resolutions for videos, playlists, pop-up players, and embeds. Choose a fullscreen override and whether to restore the default when exiting. |
 | **Default Volume** | Set the starting volume for each new video. |
+| **Feed Filters** | Hide videos from channels or with title keywords you list, or use **Hide channel** in a video’s menu. Optionally hide live, upcoming, mix, playlist, members-only, and watched videos. |
+| **Floating Mini Player** | Keep the video in a corner window while you scroll down to the comments. Choose the corner and size. |
 | **Focus Mode** | Hide distractions and add individual watch-page buttons for the sidebar, comments, live chat, playlist, and description. Optionally open Subscriptions instead of Home. |
 | **Fullscreen Theater Mode** | Fill the viewport in desktop YouTube’s theater mode. Optionally open each video in theater mode, adjust player height and spacing above the video details, and reveal the search bar by hovering at the top edge or tabbing into the header. |
 | **Hide Shorts** | Hide Shorts shelves, cards, and navigation links. Choose where to hide them across Home, the sidebar, search, subscriptions, channels, hashtag pages, and the watch page. |
-| **Keyboard Shortcuts** | Press Ctrl+K to focus YouTube search. |
+| **Keyboard Shortcuts** | Press Ctrl+K to focus YouTube search. Record your own shortcuts for speed, seeking, frame stepping, theater mode, captions, and focusing the player. |
+| **Loop & Repeat** | Loop the whole video or repeat a section between A and B points, shown on the progress bar. Optionally loop every video and assign shortcuts. |
 | **Old Player Controls** | Restore a classic toolbar and icons. Optionally change the recommendation sidebar, navigation order, and comment threads. |
 | **Open Shorts as Videos** | Open Shorts in the standard watch page. |
+| **Performance Mode** | Reduce CPU and battery use by limiting YouTube to 30 fps and H.264 formats. Changes apply after you reload the tab. |
+| **Playback Behavior** | Dismiss “Continue watching?” prompts and keep the original audio track instead of an automatic dub. Optionally turn off autoplay, wait for a click before playing, ignore the resume position, and pause channel trailers. |
+| **Playback Speed** | Set the speed new videos start at, optionally remember your last choice in the tab, and add one-click speed buttons to the player. |
+| **Screenshot** | Capture the current frame at full resolution from a player button or shortcut. Download it as PNG or JPEG, or copy it to the clipboard. |
 | **Scroll to Change Speed** | Hold Ctrl by default and scroll over the player. Choose the modifier and adjustment size. |
 | **Scroll to Change Volume** | Scroll over selected player quadrants or hold a configurable modifier. The top quadrants are active by default. |
+| **Shorts Controls** | Show a seekable progress bar on Shorts, and choose whether a Short loops, pauses, or moves to the next one when it ends. |
 | **Subscriptions Manager** | Open your subscriptions, search channels, switch to compact rows, and unsubscribe from selected channels or the full list after confirmation. |
 | **Timeline Bookmarks** | Save notes at exact moments in a video. Small markers appear on the timeline, and a list in the player lets you jump back, edit notes, or undo a delete. Videos with bookmarks get a bookmark icon on their thumbnails' menus. Record your own shortcut, pick an accent color, and choose whether bookmarks are kept until you delete them or removed automatically after a set time. |
+| **Title Cleaner** | Convert ALL-CAPS video titles to sentence case and strip repeated punctuation and emoji. |
+| **Video Details** | Expand descriptions automatically, show video tags under the title, and download transcripts as text. |
+| **Video Filters** | Adjust brightness, contrast, saturation, and hue, rotate or mirror the picture, and dim the page around the player with cinema mode. |
 | **Videos Per Row** | Set separate desktop column counts for videos, Shorts, and Community posts. Adjust spacing, typography, search and watch layouts, and visibility filters. |
+| **Volume Booster** | Boost quiet videos up to 400% and optionally even out loudness. |
 | **Watched Overlay** | Mark thumbnails that have YouTube watch progress. |
 | **YouTube Font** | Choose a preset such as Inter or provide an HTTPS font file URL. |
 
-### Bundled theme
+### Bundled themes
 
-**Custom Colors** lets you set separate light and dark palettes for YouTube. Each palette has background, foreground, accent, blue, green, and yellow controls. Search-box animations are optional.
+- **Custom Colors** lets you set separate light and dark palettes for YouTube. Each palette has background, foreground, accent, blue, green, and yellow controls. Search-box animations are optional.
+- **AMOLED Black** turns YouTube’s Dark appearance pure black, with a custom accent color and optional dark gray menus and dialogs.
+- **Dim** gives YouTube’s Dark appearance a softer, lower-contrast gray-blue palette with an adjustable background tint and text brightness.
 
 ### Manage plugins, themes, and settings
 
 - **Control mods from the popup.** Search installed modules, enable plugins independently, and select one YouTube theme at a time. Changes usually reach open YouTube tabs immediately. Switching themes preserves each theme’s settings.
 - **Customize the popup.** Choose Light, Dark, or System for the extension interface. Use **Pause all mods** to suspend plugins and themes while retaining your selections and settings.
 - **Import your own mods.** Open **Add** to select or drop a JavaScript plugin, a supported CSS theme, a theme ZIP, or a ZIP containing multiple mods. Review metadata, validation results, and any replacement before installing. Imported plugins start disabled.
+- **Browse your bookmarks.** The **Bookmarks** page lists Timeline Bookmarks from every video. Search notes, open a moment in a new tab, delete bookmarks, or export them as Markdown or JSON.
 - **Back up or transfer your setup.** **Export Settings** saves a JSON backup with preferences, module settings, and installed modules. Preview a backup before restoring it in **Merge** or **Replace** mode. **Export Mods** creates a ZIP of imported plugins and themes that you can transfer with **Import Mods**.
 - **Reset or remove what you choose.** Restore a single module’s defaults, remove individual imports, reset preferences while keeping installed mods, remove all imported mods, or reset all extension data. Settings and installed modules are stored in your browser.
 
