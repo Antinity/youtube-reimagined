@@ -1,0 +1,30 @@
+html[data-yr-declutter-end-cards] .ytp-ce-element { display: none !important; }
+html[data-yr-declutter-end-wall] :is(.ytp-endscreen-content, .ytp-videowall-still, .html5-endscreen) { display: none !important; }
+html[data-yr-declutter-watermark] .ytp-watermark { display: none !important; }
+
+html[data-yr-declutter-info-panels] :is(
+  ytd-info-panel-container-renderer, ytd-info-panel-content-renderer, ytd-clarification-renderer,
+  ytd-clarification-renderer-v2
+) { display: none !important; }
+
+html[data-yr-declutter-ai] :is(
+  ytd-ai-summary-renderer, ytd-video-summary-renderer, yt-video-summary-view-model, ytd-conversation-bar-renderer,
+  ytd-engagement-panel-section-list-renderer:is([target-id*="ai-summary"], [target-id*="gemini"])
+) { display: none !important; }
+html[data-yr-declutter-ai] :is(button-view-model, yt-button-view-model):has(button[aria-label^="Ask"]) { display: none !important; }
+
+html[data-yr-declutter-upsells] :is(
+  ytd-mealbar-promo-renderer, yt-mealbar-promo-renderer, ytd-statement-banner-renderer, ytd-banner-promo-renderer,
+  ytd-premium-promo-renderer, ytd-popup-container tp-yt-paper-dialog:has(yt-mealbar-promo-renderer),
+  ytd-masthead ytd-button-renderer:has(a[href*="youtube.com/premium"], a[href^="/premium"]),
+  ytd-compact-promoted-item-renderer:has(a[href*="/premium"])
+) { display: none !important; }
+
+/* Hidden while the script clicks its dismiss button, so the prompt never flashes. */
+html[data-yr-declutter-signin] :is(yt-upsell-dialog-renderer, ytd-modal-with-title-and-button-renderer:has(a[href*="accounts.google.com"])) {
+  visibility: hidden !important;
+}
+
+html[data-yr-declutter-no-preview] :is(ytd-video-preview, #inline-preview-player, #video-preview) {
+  display: none !important;
+}
