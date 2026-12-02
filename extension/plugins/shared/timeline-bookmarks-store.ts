@@ -44,6 +44,12 @@ export function createBookmarkStore() {
   const counts = new Map<string, number>();
   const listeners = new Set<(videoId: string, items: readonly Bookmark[]) => void>();
   let writes: Promise<unknown> = Promise.resolve();
+  let disposed = false;
+  const storageChanges = browser.storage.local.onChanged;
+  // After an extension reload, storage calls fail in old tabs; only report errors while the context is live.
+  const report = (message: string) => (error: unknown) => {
+    if (browser.runtime?.id) console.error(message, error);
+  };
 
   const indexed = browser.storage.local.get(null).then((all) => {
     for (const [key, value] of Object.entries(all)) {
@@ -51,9 +57,9 @@ export function createBookmarkStore() {
       const count = readBookmarks(value).length;
       if (count) counts.set(key.slice(storagePrefix.length), count);
     }
-  }).catch((error) => console.error('Could not index timeline bookmarks', error));
+  }).catch(report('Could not index timeline bookmarks'));
 
-  const onChanged: Parameters<typeof browser.storage.local.onChanged.addListener>[0] = (changes) => {
+  const onChanged: Parameters<typeof storageChanges.addListener>[0] = (changes) => {
     for (const [key, change] of Object.entries(changes)) {
       if (!key.startsWith(storagePrefix)) continue;
       const videoId = key.slice(storagePrefix.length);
@@ -63,10 +69,10 @@ export function createBookmarkStore() {
       for (const listener of listeners) listener(videoId, items);
     }
   };
-  browser.storage.local.onChanged.addListener(onChanged);
+  storageChanges.addListener(onChanged);
 
   function enqueue(task: () => Promise<unknown>) {
-    writes = writes.then(task).catch((error) => console.error('Could not save timeline bookmarks', error));
+    writes = writes.then(task).catch(report('Could not save timeline bookmarks'));
     return writes;
   }
 
@@ -118,8 +124,16 @@ export function createBookmarkStore() {
     },
 
     dispose() {
-      browser.storage.local.onChanged.removeListener(onChanged);
+      if (disposed) return;
+      disposed = true;
       listeners.clear();
+      // The browser discards storage listeners when it invalidates the extension context.
+      if (!browser.runtime?.id) return;
+      try {
+        storageChanges.removeListener(onChanged);
+      } catch (error) {
+        if (browser.runtime?.id) throw error;
+      }
     },
   };
 }
