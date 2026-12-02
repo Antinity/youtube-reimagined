@@ -17,7 +17,8 @@ html[data-yr-declutter-upsells] :is(
   ytd-mealbar-promo-renderer, yt-mealbar-promo-renderer, ytd-statement-banner-renderer, ytd-banner-promo-renderer,
   ytd-premium-promo-renderer, ytd-popup-container tp-yt-paper-dialog:has(yt-mealbar-promo-renderer),
   ytd-masthead ytd-button-renderer:has(a[href*="youtube.com/premium"], a[href^="/premium"]),
-  ytd-compact-promoted-item-renderer:has(a[href*="/premium"])
+  ytd-compact-promoted-item-renderer:has(a[href*="/premium"]),
+  :is(ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer):has(a[href^="/premium"], a[href*="youtube.com/premium"])
 ) { display: none !important; }
 
 /* Hidden while the script clicks its dismiss button, so the prompt never flashes. */
