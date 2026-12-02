@@ -3,19 +3,20 @@ import { AppIcon, type IconName } from './Icon';
 import logo from '@/assets/logo.png';
 import { UpdateToast } from './UpdateToast';
 
-export type Page = 'plugins' | 'themes' | 'browse' | 'add' | 'settings' | 'about';
+export type Page = 'plugins' | 'themes' | 'browse' | 'bookmarks' | 'add' | 'settings' | 'about';
 
 const navigation: { page: Page; label: string; icon: IconName }[] = [
   { page: 'plugins', label: 'Plugins', icon: 'puzzle' },
   { page: 'themes', label: 'Themes', icon: 'brush' },
   { page: 'browse', label: 'Browse', icon: 'web' },
+  { page: 'bookmarks', label: 'Bookmarks', icon: 'bookmarks' },
   { page: 'add', label: 'Add', icon: 'plus' },
   { page: 'about', label: 'About', icon: 'help' },
   { page: 'settings', label: 'Settings', icon: 'cog' },
 ];
 
-export function Shell({ page, panel, navigate, back, children }: {
-  page: Page; panel?: string; navigate: (page: Page) => void; back?: () => void; children: ReactNode;
+export function Shell({ page, panel, navigate, back, showBookmarks, children }: {
+  page: Page; showBookmarks: boolean; panel?: string; navigate: (page: Page) => void; back?: () => void; children: ReactNode;
 }) {
   const workspace = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -56,7 +57,7 @@ export function Shell({ page, panel, navigate, back, children }: {
       </div>
     </header>
     <nav className="rail" aria-label="Extension pages">
-      {navigation.map((item) => <button key={item.page} className="icon-button"
+      {navigation.filter((item) => item.page !== 'bookmarks' || showBookmarks).map((item) => <button key={item.page} className="icon-button"
         aria-label={item.label} title={item.label} aria-current={page === item.page ? 'page' : undefined}
         onClick={() => navigate(item.page)}><AppIcon name={item.icon} size={22} /></button>)}
     </nav>

@@ -587,3 +587,26 @@ legend { padding-inline: 3px; font-weight: 600; }
   .shell, .confirm, .update-toast { animation: none; }
   button:not(:disabled):active, .discord-link:active { scale: 1; }
 }
+
+.bookmark-video { padding: 10px 10px 8px 10px; }
+.bookmark-video-top { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.bookmark-video-top img { inline-size: 96px; block-size: 54px; object-fit: cover; border-radius: 6px; background: var(--fill); }
+.bookmark-video-copy h2 { font-size: 14px; overflow-wrap: anywhere; }
+.bookmark-video-copy a { color: var(--ink); text-underline-offset: 2px; }
+.bookmark-video-top .icon-button, .bookmark-list .icon-button { color: var(--muted); }
+.bookmark-video-top .icon-button:hover, .bookmark-list .icon-button:hover { color: var(--ink); background: var(--fill); }
+.bookmark-list { list-style: none; padding: 0; margin-block-start: 8px; display: grid; gap: 2px; }
+.bookmark-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; }
+.bookmark-open {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 8px;
+  background: transparent;
+  text-align: start;
+}
+.bookmark-open:hover { background: var(--fill); filter: none; }
+.bookmark-time { color: var(--blue); font-variant-numeric: tabular-nums; }
+.bookmark-note { overflow-wrap: anywhere; line-height: 1.25; }
+.bookmark-note.untitled { color: var(--muted); }
