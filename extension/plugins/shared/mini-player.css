@@ -1,0 +1,73 @@
+ytd-player[data-yr-mp-floating] {
+  position: fixed !important;
+  z-index: 2030 !important;
+  width: var(--yr-mp-width) !important;
+  height: var(--yr-mp-height) !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  border-radius: 12px;
+  background: #000;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+}
+
+ytd-player[data-yr-mp-floating][data-yr-mp-position*='bottom'] {
+  top: auto !important;
+  bottom: var(--yr-mp-margin) !important;
+}
+
+ytd-player[data-yr-mp-floating][data-yr-mp-position*='top'] {
+  top: var(--yr-mp-margin) !important;
+  bottom: auto !important;
+}
+
+ytd-player[data-yr-mp-floating][data-yr-mp-position*='right'] {
+  right: var(--yr-mp-margin) !important;
+  left: auto !important;
+}
+
+ytd-player[data-yr-mp-floating][data-yr-mp-position*='left'] {
+  left: var(--yr-mp-margin) !important;
+  right: auto !important;
+}
+
+.yr-mp-close {
+  position: fixed;
+  z-index: 2031;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  font: 500 16px/1 sans-serif;
+  cursor: pointer;
+}
+
+.yr-mp-close:hover,
+.yr-mp-close:focus-visible {
+  background: #cc0000;
+}
+
+/* The button straddles the top-right corner of the floating player. */
+.yr-mp-close[data-yr-mp-position*='right'] {
+  right: calc(var(--yr-mp-margin) - 10px);
+  left: auto;
+}
+
+.yr-mp-close[data-yr-mp-position*='left'] {
+  left: calc(var(--yr-mp-margin) + var(--yr-mp-width) - 14px);
+  right: auto;
+}
+
+.yr-mp-close[data-yr-mp-position*='top'] {
+  top: calc(var(--yr-mp-margin) - 10px);
+  bottom: auto;
+}
+
+.yr-mp-close[data-yr-mp-position*='bottom'] {
+  bottom: calc(var(--yr-mp-margin) + var(--yr-mp-height) - 14px);
+  top: auto;
+}

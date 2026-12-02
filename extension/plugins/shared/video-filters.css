@@ -1,0 +1,19 @@
+.yr-vf-cinema {
+  position: fixed;
+  z-index: 2000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  /* The shadow dims everything around the player rectangle without covering it. */
+  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, var(--yr-vf-dim, 0.7));
+}
+
+.yr-vf-cinema[data-yr-active] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yr-vf-cinema {
+    transition: none;
+  }
+}
