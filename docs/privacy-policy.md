@@ -18,6 +18,8 @@ Compatible Chromium builds also use the User Scripts permission to run JavaScrip
 
 When you open the popup, the extension may request the latest public release from GitHub. It sends no credentials or extension settings and stores the result and any dismissal on your device.
 
+When you open **Discover**, the extension requests the community catalog and preview images from `raw.githubusercontent.com`, which GitHub operates. Installing or updating a community module downloads that module’s file from the same address. These requests send no credentials or extension settings. The catalog is cached on your device, so Discover doesn’t request it every time it opens.
+
 Links to GitHub and Discord open those services in a browser tab. Those services handle your activity under their own privacy policies. If you post feedback or attach an export, the information you include is shared with that service and anyone who can view the post.
 
 ## Delete your data

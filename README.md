@@ -83,6 +83,7 @@
 
 - **Control mods from the popup.** Search installed modules, enable plugins independently, and select one YouTube theme at a time. Changes usually reach open YouTube tabs immediately. Switching themes preserves each theme’s settings.
 - **Customize the popup.** Choose Light, Dark, or System for the extension interface. Use **Pause all mods** to suspend plugins and themes while retaining your selections and settings.
+- **Discover community mods.** Browse, search, and install plugins and themes shared by the community, and update them when a new version is listed. To share your own, see [Share a plugin or theme](docs/sharing.md).
 - **Import your own mods.** Open **Add** to select or drop a JavaScript plugin, a supported CSS theme, a theme ZIP, or a ZIP containing multiple mods. Review metadata, validation results, and any replacement before installing. Imported plugins start disabled.
 - **Browse your bookmarks.** The **Bookmarks** page lists Timeline Bookmarks from every video. Search notes, open a moment in a new tab, delete bookmarks, or export them as Markdown or JSON.
 - **Back up or transfer your setup.** **Export Settings** saves a JSON backup with preferences, module settings, and installed modules. Preview a backup before restoring it in **Merge** or **Replace** mode. **Export Mods** creates a ZIP of imported plugins and themes that you can transfer with **Import Mods**.
@@ -93,7 +94,7 @@
 <p align="center">
   <a href="assets/screenshots/plugins.png"><img src="assets/screenshots/plugins.png" alt="Plugins panel with the bundled plugins and their toggles" width="30%"></a>
   <a href="assets/screenshots/themes.png"><img src="assets/screenshots/themes.png" alt="Themes panel showing Custom Colors" width="30%"></a>
-  <a href="assets/screenshots/browse.png"><img src="assets/screenshots/browse.png" alt="Browse panel with a link to Discord" width="30%"></a>
+  <a href="assets/screenshots/discover.png"><img src="assets/screenshots/discover.png" alt="Discover panel listing community plugins and themes" width="30%"></a>
 </p>
 
 <p align="center">
@@ -149,6 +150,7 @@ Running imported plugins requires Chromium 135 or later. On Chromium 138 or late
 | [Plugin development](docs/plugin-development.md) | Authoring JavaScript plugins and using lifecycle hooks |
 | [Theme development](docs/theme-development.md) | Authoring CSS themes, metadata, and previews |
 | [Module settings reference](docs/module-settings.md) | Settings that plugins and themes can expose |
+| [Share a plugin or theme](docs/sharing.md) | Submitting modules to Discover, updating them, and reporting problems |
 | [Development workflow](docs/development.md) | Running WXT, building for each browser, and testing changes |
 | [Privacy policy](docs/privacy-policy.md) | Local storage, browser permissions, and deleting extension data |
 

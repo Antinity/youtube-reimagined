@@ -28,6 +28,10 @@ Do not bump the extension version in a pull request. The maintainer bumps it onc
 
 Keep `extension/.output/` out of Git.
 
+## Share a plugin or theme
+
+To list a plugin or theme in the popup’s **Discover** page, add it under `community/` and run `npm run community:index` in `extension/`. See [Share a plugin or theme](docs/sharing.md) for the requirements and steps.
+
 ## New bundled plugins
 
 Add new bundled plugins in `extension/plugins/` and add a row for them to the bundled plugins table in the [README](README.md).
