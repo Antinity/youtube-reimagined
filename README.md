@@ -35,11 +35,13 @@
 | Plugin | What you can customize |
 | --- | --- |
 | **Channel Play All** | Add a **Play all** button to a channel’s Videos, Shorts, and Live tabs. It opens the uploads for that tab and sort order as a playlist you can play in order or shuffle. |
+| **Clean Share Links** | Remove the `si=` tracking code and other referral parameters from links in YouTube’s share box and from YouTube links you copy. |
 | **Comment Plus** | Search loaded desktop comment threads and optionally sort by newest when a video opens. Optionally show channel names instead of @handles where YouTube provides them. |
 | **Custom Progress Bar** | Pick solid colors or a gradient, give the timeline or playhead a custom image, or use the Nyan Cat preset. |
 | **Declutter** | Hide end-screen cards, the end-of-video suggestion wall, the channel watermark, information panels, AI summaries, and Premium upsells. Optionally dismiss sign-in prompts and turn off thumbnail hover previews. |
 | **Default Video Quality** | Set separate resolutions for videos, playlists, pop-up players, and embeds. Choose a fullscreen override and whether to restore the default when exiting. |
 | **Default Volume** | Set the starting volume for each new video. |
+| **End Time** | Show the clock time a video will finish next to the player’s time, and the real time left when you watch faster or slower than 1×. |
 | **Feed Filters** | Hide videos from channels or with title keywords you list, or use **Hide channel** in a video’s menu. Optionally hide live, upcoming, mix, playlist, members-only, and watched videos. |
 | **Floating Mini Player** | Keep the video in a corner window while you scroll down to the comments. Choose the corner and size. |
 | **Focus Mode** | Hide distractions and add individual watch-page buttons for the sidebar, comments, live chat, playlist, and description. Optionally open Subscriptions instead of Home. |
@@ -53,18 +55,21 @@
 | **Persistent Progress Bar** | Keep a thin progress bar along the bottom of the player while YouTube hides its controls. Choose its height and color, and whether to show the buffered part. |
 | **Playback Behavior** | Dismiss “Continue watching?” prompts and keep the original audio track instead of an automatic dub. Optionally turn off autoplay, wait for a click before playing, ignore the resume position, and pause channel trailers. |
 | **Playback Speed** | Set the speed new videos start at, optionally remember your last choice in the tab, and add one-click speed buttons to the player. |
+| **Playlist Duration** | Show a playlist’s total length on its page, and the time left beside the playlist while you watch, optionally adjusted for playback speed. |
 | **Screenshot** | Capture the current frame at full resolution from a player button or shortcut. Download it as PNG or JPEG, or copy it to the clipboard. |
 | **Scroll to Change Speed** | Hold Ctrl by default and scroll over the player. Choose the modifier and adjustment size. |
 | **Scroll to Change Volume** | Scroll over selected player quadrants or hold a configurable modifier. The top quadrants are active by default. |
 | **Shorts Controls** | Show a seekable progress bar on Shorts, and choose whether a Short loops, pauses, or moves to the next one when it ends. |
 | **Subscriptions Manager** | Open your subscriptions, search channels, switch to compact rows, and unsubscribe from selected channels or the full list after confirmation. |
 | **Tab Playback** | Play one YouTube video at a time: starting a video pauses the ones in your other YouTube tabs. Optionally pause when you switch away from a tab and resume when you come back. |
+| **Thumbnail Frames** | Replace clickbait thumbnails with a frame from the start, middle, or end of the video, or blur thumbnails until you hover. |
 | **Timeline Bookmarks** | Save notes at exact moments in a video. Small markers appear on the timeline, and a list in the player lets you jump back, edit notes, or undo a delete. Videos with bookmarks get a bookmark icon on their thumbnails' menus. Record your own shortcut, pick an accent color, and choose whether bookmarks are kept until you delete them or removed automatically after a set time. |
 | **Title Cleaner** | Convert ALL-CAPS video titles to sentence case and strip repeated punctuation and emoji. |
 | **Video Details** | Expand descriptions automatically, show video tags under the title, and download transcripts as text. |
 | **Video Filters** | Adjust brightness, contrast, saturation, and hue, rotate or mirror the picture, and dim the page around the player with cinema mode. |
 | **Videos Per Row** | Set separate desktop column counts for videos, Shorts, and Community posts. Adjust spacing, typography, search and watch layouts, and visibility filters. |
 | **Volume Booster** | Boost quiet videos up to 400% and optionally even out loudness. |
+| **Watch Time** | Show how long you have watched YouTube today in the top bar. Optionally set a daily limit or a break reminder that pauses the video. |
 | **Watched Overlay** | Mark thumbnails that have YouTube watch progress. |
 | **YouTube Font** | Choose a preset such as Inter or provide an HTTPS font file URL. |
 
