@@ -1,0 +1,19 @@
+.yr-pp-bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 40;
+  block-size: var(--yr-pp-height, 3px);
+  background: rgb(255 255 255 / 20%);
+  pointer-events: none;
+  overflow: hidden;
+}
+.yr-pp-bar[hidden], .yr-pp-loaded[hidden] { display: none; }
+.yr-pp-loaded, .yr-pp-played {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.yr-pp-loaded { background: rgb(255 255 255 / 35%); }
+.yr-pp-played { background: var(--yr-pp-color, #ff0033); }
