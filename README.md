@@ -34,6 +34,7 @@
 
 | Plugin | What you can customize |
 | --- | --- |
+| **Channel Play All** | Add a **Play all** button to a channel’s Videos, Shorts, and Live tabs. It opens the uploads for that tab and sort order as a playlist you can play in order or shuffle. |
 | **Comment Plus** | Search loaded desktop comment threads and optionally sort by newest when a video opens. Optionally show channel names instead of @handles where YouTube provides them. |
 | **Custom Progress Bar** | Pick solid colors or a gradient, give the timeline or playhead a custom image, or use the Nyan Cat preset. |
 | **Declutter** | Hide end-screen cards, the end-of-video suggestion wall, the channel watermark, information panels, AI summaries, and Premium upsells. Optionally dismiss sign-in prompts and turn off thumbnail hover previews. |
@@ -49,6 +50,7 @@
 | **Old Player Controls** | Restore a classic toolbar and icons. Optionally change the recommendation sidebar, navigation order, and comment threads. |
 | **Open Shorts as Videos** | Open Shorts in the standard watch page. |
 | **Performance Mode** | Reduce CPU and battery use by limiting YouTube to 30 fps and H.264 formats. Changes apply after you reload the tab. |
+| **Persistent Progress Bar** | Keep a thin progress bar along the bottom of the player while YouTube hides its controls. Choose its height and color, and whether to show the buffered part. |
 | **Playback Behavior** | Dismiss “Continue watching?” prompts and keep the original audio track instead of an automatic dub. Optionally turn off autoplay, wait for a click before playing, ignore the resume position, and pause channel trailers. |
 | **Playback Speed** | Set the speed new videos start at, optionally remember your last choice in the tab, and add one-click speed buttons to the player. |
 | **Screenshot** | Capture the current frame at full resolution from a player button or shortcut. Download it as PNG or JPEG, or copy it to the clipboard. |
@@ -56,6 +58,7 @@
 | **Scroll to Change Volume** | Scroll over selected player quadrants or hold a configurable modifier. The top quadrants are active by default. |
 | **Shorts Controls** | Show a seekable progress bar on Shorts, and choose whether a Short loops, pauses, or moves to the next one when it ends. |
 | **Subscriptions Manager** | Open your subscriptions, search channels, switch to compact rows, and unsubscribe from selected channels or the full list after confirmation. |
+| **Tab Playback** | Play one YouTube video at a time: starting a video pauses the ones in your other YouTube tabs. Optionally pause when you switch away from a tab and resume when you come back. |
 | **Timeline Bookmarks** | Save notes at exact moments in a video. Small markers appear on the timeline, and a list in the player lets you jump back, edit notes, or undo a delete. Videos with bookmarks get a bookmark icon on their thumbnails' menus. Record your own shortcut, pick an accent color, and choose whether bookmarks are kept until you delete them or removed automatically after a set time. |
 | **Title Cleaner** | Convert ALL-CAPS video titles to sentence case and strip repeated punctuation and emoji. |
 | **Video Details** | Expand descriptions automatically, show video tags under the title, and download transcripts as text. |
