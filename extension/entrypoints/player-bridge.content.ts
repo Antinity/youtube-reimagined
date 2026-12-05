@@ -71,8 +71,27 @@ export default defineContentScript({
         // The element can exist before YouTube attaches its player methods.
       }
     }, { signal: listeners.signal });
+
+    // Page data that only the page world can read. The URL of a channel opened by its handle does not
+    // contain the channel ID, and YouTube leaves the canonical link stale after in-page navigation.
+    document.addEventListener('yr:page-request', (request) => {
+      if (!(request instanceof CustomEvent) || request.detail !== 'channel-id') return;
+      try {
+        const browse = document.querySelector<HTMLElement & { data?: ChannelResponse }>('ytd-browse[page-subtype="channels"]:not([hidden])');
+        const id = browse?.data?.metadata?.channelMetadataRenderer?.externalId;
+        if (typeof id === 'string' && /^UC[\w-]{22}$/.test(id)) {
+          document.dispatchEvent(new CustomEvent('yr:page-response', { detail: id }));
+        }
+      } catch {
+        // YouTube may not have attached the page data yet.
+      }
+    }, { signal: listeners.signal });
   },
 });
+
+interface ChannelResponse {
+  metadata?: { channelMetadataRenderer?: { externalId?: unknown } };
+}
 
 function closestQuality(levels: string[] | undefined, requested: string) {
   const target = Number(requested);
