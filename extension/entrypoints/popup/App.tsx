@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { browser } from 'wxt/browser';
 import { discoverPlugins, type Plugin, type PluginMetadata, type PluginOption, type PluginOptionValue } from '@/plugin-engine';
 import {
@@ -11,7 +11,6 @@ import {
 import { refreshUserScriptsMessage, userScriptAccess } from '@/plugin-engine/user-scripts';
 import { AddPage } from './AddPage';
 import { AboutPage } from './AboutPage';
-import { BrowsePage } from './BrowsePage';
 import { BookmarksPage, useTimelineBookmarks } from './BookmarksPage';
 import { timelineBookmarksPluginId } from './bookmarks-data';
 import { appearanceKey, pauseModsKey, readAppearance } from '@/data/preferences';
@@ -23,6 +22,9 @@ import { useConfirm } from './Confirm';
 import { ModuleDetails } from './ModuleDetails';
 import { Checkbox } from './Options';
 import { youtubeSubscriptionsUrl } from '@/youtube';
+
+// The catalog client pulls in the module validators, so load it only when Discover opens.
+const DiscoverPage = lazy(() => import('./DiscoverPage').then(({ DiscoverPage }) => ({ default: DiscoverPage })));
 
 export default function App() {
   const [page, setPage] = useState<Page>('plugins');
@@ -141,6 +143,12 @@ export default function App() {
     setPage(next);
   }
 
+  // Lands on an installed module's detail panel. Plugins and themes both key their details by module ID.
+  function openModule(kind: 'plugin' | 'theme', id: string) {
+    navigate(kind === 'plugin' ? 'plugins' : 'themes');
+    setDetail(id);
+  }
+
   function openTransfer(kind: 'mods' | 'settings') {
     navigate(kind === 'mods' ? 'add' : 'settings');
     setTransfer(kind);
@@ -204,7 +212,10 @@ export default function App() {
         </>}
     </section>}
     {page === 'themes' && <ThemeManagement detail={detail} openDetail={setDetail} closeDetail={() => setDetail(undefined)} />}
-    {page === 'browse' && <BrowsePage />}
+    {page === 'discover' && <Suspense fallback={<section className="page"><h1 className="visually-hidden">Discover</h1>
+      <p role="status">Loading Discover…</p></section>}>
+      <DiscoverPage detail={detail} openDetail={setDetail} closeDetail={() => setDetail(undefined)} openModule={openModule} />
+    </Suspense>}
     {visiblePage === 'bookmarks' && (bookmarkVideos ? <BookmarksPage videos={bookmarkVideos} />
       : <section className="page"><h1 className="visually-hidden">Bookmarks</h1><p role="status">Loading bookmarks…</p></section>)}
     {page === 'add' && <AddPage key={transfer ?? 'add'} modsOnly={transfer === 'mods'} openSettings={() => openTransfer('settings')} />}

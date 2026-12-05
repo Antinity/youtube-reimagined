@@ -3,12 +3,12 @@ import { AppIcon, type IconName } from './Icon';
 import logo from '@/assets/logo.png';
 import { UpdateToast } from './UpdateToast';
 
-export type Page = 'plugins' | 'themes' | 'browse' | 'bookmarks' | 'add' | 'settings' | 'about';
+export type Page = 'plugins' | 'themes' | 'discover' | 'bookmarks' | 'add' | 'settings' | 'about';
 
 const navigation: { page: Page; label: string; icon: IconName }[] = [
   { page: 'plugins', label: 'Plugins', icon: 'puzzle' },
   { page: 'themes', label: 'Themes', icon: 'brush' },
-  { page: 'browse', label: 'Browse', icon: 'web' },
+  { page: 'discover', label: 'Discover', icon: 'compass' },
   { page: 'bookmarks', label: 'Bookmarks', icon: 'bookmarks' },
   { page: 'add', label: 'Add', icon: 'plus' },
   { page: 'about', label: 'About', icon: 'help' },
