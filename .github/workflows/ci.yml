@@ -15,11 +15,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # community:check runs TypeScript directly, which needs Node 22.18 or later.
+          node-version: 22.x
+          check-latest: true
           cache: npm
           cache-dependency-path: extension/package-lock.json
       - run: npm ci
       - run: npm run compile
       - run: npm test
+      - run: npm run community:check
       - run: npm run build
       - run: npm run build:firefox

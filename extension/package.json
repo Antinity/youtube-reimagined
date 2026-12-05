@@ -13,7 +13,9 @@
     "zip:firefox": "wxt zip -b firefox",
     "compile": "tsc --noEmit",
     "postinstall": "wxt prepare",
-    "test": "vitest run"
+    "test": "vitest run",
+    "community:index": "node scripts/community-index.ts",
+    "community:check": "node scripts/community-index.ts --check"
   },
   "dependencies": {
     "@fontsource-variable/zalando-sans-expanded": "^5.3.0",

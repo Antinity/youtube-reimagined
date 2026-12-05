@@ -1,0 +1,3 @@
+# Discover checks each module against the SHA-256 in index.json, computed from the
+# committed bytes. Disable line-ending conversion so checkouts match what GitHub serves.
+* -text
