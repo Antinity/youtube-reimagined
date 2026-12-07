@@ -46,6 +46,7 @@
 | **Open Shorts as Videos** | Open Shorts in the standard watch page. |
 | **Scroll to Change Speed** | Hold Ctrl by default and scroll over the player. Choose the modifier and adjustment size. |
 | **Scroll to Change Volume** | Scroll over selected player quadrants or hold a configurable modifier. The top quadrants are active by default. |
+| **SponsorBlock** | Skip sponsors, intros, subscribe reminders, and other segments the community marked. Choose per category whether to skip automatically, show a skip button, or only mark the timeline. Unskip or vote from the notice after a skip, see community chapters and highlights, and mark and submit your own segments. Uses [SponsorBlock](https://sponsor.ajay.app/) data under CC BY-NC-SA 4.0. |
 | **Subscriptions Manager** | Open your subscriptions, search channels, switch to compact rows, and unsubscribe from selected channels or the full list after confirmation. |
 | **Timeline Bookmarks** | Save notes at exact moments in a video. Small markers appear on the timeline, and a list in the player lets you jump back, edit notes, or undo a delete. Videos with bookmarks get a bookmark icon on their thumbnails' menus. Record your own shortcut, pick an accent color, and choose whether bookmarks are kept until you delete them or removed automatically after a set time. |
 | **Videos Per Row** | Set separate desktop column counts for videos, Shorts, and Community posts. Adjust spacing, typography, search and watch layouts, and visibility filters. |
