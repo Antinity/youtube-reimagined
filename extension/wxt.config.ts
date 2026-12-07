@@ -35,6 +35,7 @@ export default defineConfig({
     name: 'YouTube Reimagined',
     description: 'Customize YouTube with plugins.',
     permissions: ['storage', 'scripting', ...(manifestVersion === 3 && browser !== 'firefox' && browser !== 'safari' ? ['userScripts'] : [])],
-    host_permissions: youtubePlayerMatches,
+    // SponsorBlock: Firefox content scripts can only call servers the extension has host access to.
+    host_permissions: [...youtubePlayerMatches, 'https://sponsor.ajay.app/*'],
   }),
 });

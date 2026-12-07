@@ -32,7 +32,6 @@ function sponsorBlockSettings(values) {
     showSubmitButton: values.showSubmitButton === true,
     countSkips: values.countSkips === true,
     accent: String(values.accent),
-    server: String(values.server),
   };
 }
 
@@ -99,8 +98,6 @@ const plugin = {
         segmentShortcut: { type: 'shortcut', label: 'Mark segment start or end shortcut', default: ';' },
         countSkips: { type: 'boolean', label: 'Count my skips', default: true,
           tooltip: 'Tells SponsorBlock when a segment was skipped, which shows submitters how many people they helped. Only the segment ID is sent.' },
-        server: { type: 'string', label: 'Server', default: 'https://sponsor.ajay.app',
-          tooltip: 'Only change this to use a SponsorBlock mirror. Must start with https://.' },
       },
     },
   },

@@ -71,22 +71,13 @@ export class SponsorBlockError extends Error {
   }
 }
 
-export const defaultServer = 'https://sponsor.ajay.app';
+/** Fixed, because the manifest grants host access to this server only. */
+const server = 'https://sponsor.ajay.app';
 export const guidelinesUrl = 'https://wiki.sponsor.ajay.app/w/Guidelines';
 const hashPrefixLength = 5;
 const userIdKey = 'sponsor-block:user-id';
 const statsKey = 'sponsor-block:stats';
 const maxMessageLength = 300;
-
-/** Only HTTPS origins are accepted, so a typo can never send data to an unexpected path or over HTTP. */
-export function serverOrigin(value: string) {
-  try {
-    const url = new URL(value.trim());
-    return url.protocol === 'https:' ? url.origin : defaultServer;
-  } catch {
-    return defaultServer;
-  }
-}
 
 async function sha256Hex(text: string) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -144,7 +135,7 @@ async function request(url: URL, init: RequestInit, fallback: string) {
  * Looks up segments by the first characters of the video ID's SHA-256 hash, so the server
  * never learns which video is playing. The matching video is picked out locally.
  */
-export async function fetchSegments(server: string, videoId: string, signal?: AbortSignal): Promise<Segment[]> {
+export async function fetchSegments(videoId: string, signal?: AbortSignal): Promise<Segment[]> {
   const prefix = (await sha256Hex(videoId)).slice(0, hashPrefixLength);
   const url = new URL(`/api/skipSegments/${prefix}`, server);
   url.searchParams.set('categories', JSON.stringify(categoryIds));
@@ -191,7 +182,7 @@ function userAgent() {
   return `YouTube Reimagined/${browser.runtime.getManifest().version}`;
 }
 
-export async function submitSegments(server: string, videoId: string, videoDuration: number, drafts: readonly DraftSegment[]) {
+export async function submitSegments(videoId: string, videoDuration: number, drafts: readonly DraftSegment[]) {
   const response = await request(new URL('/api/skipSegments', server), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -215,7 +206,7 @@ export async function submitSegments(server: string, videoId: string, videoDurat
 /** 1 upvotes, 0 downvotes, and 20 removes your earlier vote. */
 export type VoteType = 0 | 1 | 20;
 
-export async function vote(server: string, uuid: string, type: VoteType) {
+export async function vote(uuid: string, type: VoteType) {
   const url = new URL('/api/voteOnSponsorTime', server);
   url.searchParams.set('UUID', uuid);
   url.searchParams.set('userID', await getUserId());
@@ -223,7 +214,7 @@ export async function vote(server: string, uuid: string, type: VoteType) {
   await request(url, { method: 'POST' }, 'Could not send your vote');
 }
 
-export async function voteCategory(server: string, uuid: string, category: Category) {
+export async function voteCategory(uuid: string, category: Category) {
   const url = new URL('/api/voteOnSponsorTime', server);
   url.searchParams.set('UUID', uuid);
   url.searchParams.set('userID', await getUserId());
@@ -232,7 +223,7 @@ export async function voteCategory(server: string, uuid: string, category: Categ
 }
 
 /** Counts a skip toward the segment's view total, which credits whoever submitted it. */
-export function reportViewed(server: string, uuid: string) {
+export function reportViewed(uuid: string) {
   const url = new URL('/api/viewedVideoSponsorTime', server);
   url.searchParams.set('UUID', uuid);
   void request(url, { method: 'POST' }, 'Could not count the skip').catch(() => {});

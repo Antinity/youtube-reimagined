@@ -2,7 +2,7 @@ import { shortcutFromEvent } from '@/plugin-engine/shortcut';
 import styles from './sponsor-block.css?inline';
 import {
   actionLabels, categories, categoryColor, categoryIds, fetchSegments, guidelinesUrl, loadStats, recordSkip, reportViewed,
-  serverOrigin, SponsorBlockError, submitSegments, vote, voteCategory,
+  SponsorBlockError, submitSegments, vote, voteCategory,
   type ActionType, type Category, type DraftSegment, type Segment, type VoteType,
 } from './sponsor-block-api';
 
@@ -20,7 +20,6 @@ export interface SponsorBlockSettings {
   showSubmitButton: boolean;
   countSkips: boolean;
   accent: string;
-  server: string;
 }
 
 interface Attachment {
@@ -141,7 +140,6 @@ function segmentName(segment: Pick<Segment, 'category' | 'actionType' | 'descrip
 
 export function mountSponsorBlock(initial: SponsorBlockSettings) {
   let settings = initial;
-  let server = serverOrigin(settings.server);
   let attachment: Attachment | undefined;
   let segments: Segment[] = [];
   let status: 'idle' | 'loading' | 'ready' | 'error' = 'idle';
@@ -306,7 +304,7 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
     status = 'loading';
     render();
     try {
-      const items = await fetchSegments(server, id, controller.signal);
+      const items = await fetchSegments(id, controller.signal);
       if (controller.signal.aborted) return;
       cache.set(id, { segments: items, at: Date.now() });
       segments = items;
@@ -348,7 +346,7 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
     const to = chain ? chainEnd(segment) : effectiveEnd(segment);
     video.currentTime = to;
     void recordSkip(Math.max(0, to - from));
-    if (settings.countSkips) reportViewed(server, segment.uuid);
+    if (settings.countSkips) reportViewed(segment.uuid);
     showResult(segment, 'skipped');
   }
 
@@ -392,7 +390,7 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
     if (segment && !mutedBy && !video.muted) {
       video.muted = true;
       mutedBy = segment.uuid;
-      if (settings.countSkips) reportViewed(server, segment.uuid);
+      if (settings.countSkips) reportViewed(segment.uuid);
       showResult(segment, 'muted');
     } else if (!segment && mutedBy) {
       restoreMute();
@@ -602,7 +600,7 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
     const next: VoteType = previous === type ? 20 : type;
     for (const control of controls) control.disabled = true;
     try {
-      await vote(server, segment.uuid, next);
+      await vote(segment.uuid, next);
       const before = previous === undefined ? 0 : previous === 1 ? 1 : -1;
       const after = next === 20 ? 0 : next === 1 ? 1 : -1;
       segment.votes += after - before;
@@ -627,7 +625,7 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
 
   async function changeCategory(segment: Segment, category: Category) {
     try {
-      await voteCategory(server, segment.uuid, category);
+      await voteCategory(segment.uuid, category);
       showToast(`Suggested ${categories[category].label.toLowerCase()} instead`);
     } catch (error) {
       showToast(error instanceof SponsorBlockError ? error.message : 'Could not change the category.');
@@ -783,7 +781,7 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
     submitMessage = '';
     renderPanel();
     try {
-      const uuids = await submitSegments(server, id, duration, sent);
+      const uuids = await submitSegments(id, duration, sent);
       if (attachment?.id !== id) return;
       const added: Segment[] = sent.map((draft, index) => ({
         uuid: uuids[index] ?? `local-${crypto.randomUUID()}`,
@@ -1211,14 +1209,8 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
     },
     detach,
     update(next: SponsorBlockSettings) {
-      const nextServer = serverOrigin(next.server);
       settings = next;
       applySettings();
-      if (nextServer !== server) {
-        server = nextServer;
-        cache.clear();
-        if (attachment) void load(true);
-      }
       if (!settings.showNotice) hideNotice();
       placePlayerUi();
       render();
