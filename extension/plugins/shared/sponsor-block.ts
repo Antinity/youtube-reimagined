@@ -1,8 +1,10 @@
+import { browser } from 'wxt/browser';
 import { shortcutFromEvent } from '@/plugin-engine/shortcut';
 import styles from './sponsor-block.css?inline';
 import {
-  actionLabels, categories, categoryColor, categoryIds, fetchSegments, guidelinesUrl, loadStats, recordSkip, reportViewed,
-  SponsorBlockError, submitSegments, vote, voteCategory,
+  actionLabels, categories, categoryColor, categoryIds, fetchSegments, guidelinesUrl, loadDrafts, loadStats, loadVotes,
+  maxDescription, maxDrafts, pruneDrafts, recordSkip, reportViewed, saveDrafts, saveVote, SponsorBlockError, submitSegments,
+  vote, voteCategory,
   type ActionType, type Category, type DraftSegment, type Segment, type VoteType,
 } from './sponsor-block-api';
 
@@ -16,6 +18,8 @@ export interface SponsorBlockSettings {
   noticeSeconds: number;
   showMarkers: boolean;
   skipShortcut: string;
+  showUpcoming: boolean;
+  showTimeWithoutSkips: boolean;
   segmentShortcut: string;
   showSubmitButton: boolean;
   countSkips: boolean;
@@ -54,8 +58,8 @@ const icons = {
 const cacheLifetime = 10 * 60 * 1000;
 /** Seconds before a segment's end at which it counts as finished, so a skip never lands back inside it. */
 const endMargin = 0.2;
-const maxDrafts = 20;
-const maxChapterName = 120;
+/** Real seconds of warning before an automatic skip. */
+const upcomingSeconds = 3;
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) {
   const node = document.createElement(tag);
@@ -151,14 +155,20 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
   const dismissed = new Set<string>();
   /** Manual mute segments you asked to mute. */
   const chosen = new Set<string>();
-  const votes = new Map<string, 0 | 1>();
+  /** Your votes, kept between visits so a segment you downvoted never skips you again. */
+  let votes = new Map<string, 0 | 1>();
   const cache = new Map<string, { segments: Segment[]; at: number }>();
-  const draftsByVideo = new Map<string, DraftSegment[]>();
   let drafts: DraftSegment[] = [];
   let recordingStart: number | undefined;
   let mutedBy: string | undefined;
   let highlightHandled = false;
   let promptSegment: Segment | undefined;
+  /** action: a skip, mute, or jump button. upcoming: the countdown before an automatic skip. */
+  let promptKind: 'action' | 'upcoming' = 'action';
+  let promptKey = '';
+  let draftToken = 0;
+  let durationText = '';
+  let hoverFrame = 0;
   let resultSegment: Segment | undefined;
   let submitting = false;
   let submitMessage = '';
@@ -225,6 +235,10 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
 
   const label = button('yr-sb-label');
   const chapter = element('span', 'yr-sb-chapter');
+  const duration = element('span', 'yr-sb-duration');
+  duration.title = 'Length without SponsorBlock segments';
+  const hover = element('div', 'yr-sb-hover');
+  hover.setAttribute('aria-hidden', 'true');
 
   (document.head ?? document.documentElement).append(style);
 
@@ -239,7 +253,9 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
   const active = () => segments.filter((segment) => modeOf(segment) !== 'off'
     && (!isTimed(segment) || segment.end - segment.start >= settings.minDuration));
   const effectiveEnd = (segment: Segment) => Math.min(segment.end, attachment?.video.duration || Infinity);
-  const automatic = (segment: Segment) => !unskipped.has(segment.uuid)
+  /** You chose to watch it (Unskip) or said it is wrong (downvote). */
+  const rejected = (segment: Segment) => unskipped.has(segment.uuid) || votes.get(segment.uuid) === 0;
+  const automatic = (segment: Segment) => !rejected(segment)
     && (modeOf(segment) === 'auto' || chosen.has(segment.uuid));
   const inside = (segment: Segment, time: number) => time >= segment.start && time < effectiveEnd(segment) - endMargin;
 
@@ -250,7 +266,7 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
   }
 
   function applySettings() {
-    for (const node of [toggle, record, markers, panel, notice, prompt, toast, label]) {
+    for (const node of [toggle, record, markers, panel, notice, prompt, toast, label, hover]) {
       node.style.setProperty('--yr-sb-accent', settings.accent);
     }
     record.hidden = !settings.showSubmitButton;
@@ -441,12 +457,18 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
     }
 
     const manual = timed.find((segment) => modeOf(segment) === 'manual' && !chosen.has(segment.uuid)
-      && !unskipped.has(segment.uuid) && !dismissed.has(segment.uuid) && inside(segment, now));
+      && !rejected(segment) && !dismissed.has(segment.uuid) && inside(segment, now));
     const target = manual ?? updateHighlight(now, list);
-    if (target) showPrompt(target);
+    const upcoming = !target && settings.showUpcoming && !video.paused && video.playbackRate
+      ? timed.find((segment) => segment.actionType === 'skip' && automatic(segment) && !dismissed.has(segment.uuid)
+        && segment.start > now && (segment.start - now) / video.playbackRate <= upcomingSeconds)
+      : undefined;
+    if (target) showPrompt(target, 'action');
+    else if (upcoming) showPrompt(upcoming, 'upcoming', Math.ceil((upcoming.start - now) / video.playbackRate));
     else hidePrompt();
     updateChapter(now, list);
     renderLabel();
+    renderDuration();
 
     // Timeupdate fires only about four times a second; a timer lands the next skip on time.
     if (video.paused || !video.playbackRate) return;
@@ -461,9 +483,27 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
 
   // Prompt and notice
 
-  function showPrompt(segment: Segment) {
-    if (promptSegment === segment && prompt.dataset.visible === 'true') return;
+  function showPrompt(segment: Segment, kind: 'action' | 'upcoming', seconds = 0) {
+    const nextKey = `${segment.uuid}:${kind}:${seconds}`;
+    if (promptKey === nextKey && prompt.dataset.visible === 'true') return;
+    promptKey = nextKey;
     promptSegment = segment;
+    promptKind = kind;
+    if (kind === 'upcoming') {
+      const name = categories[segment.category].label.toLowerCase();
+      const dot = element('span', 'yr-sb-dot');
+      dot.style.background = categoryColor(segment.category);
+      promptButton.replaceChildren(dot, element('span', undefined, `Skipping ${name} in ${seconds}s`),
+        element('span', 'yr-sb-prompt-action', "Don't skip"));
+      promptButton.setAttribute('aria-label', `Don't skip ${name}`);
+      promptDismiss.title = 'Hide this warning';
+      promptDismiss.setAttribute('aria-label', promptDismiss.title);
+      prompt.dataset.visible = 'true';
+      placePlayerUi();
+      return;
+    }
+    promptDismiss.title = 'Hide this button';
+    promptDismiss.setAttribute('aria-label', promptDismiss.title);
     const key = settings.skipShortcut;
     const verb = segment.actionType === 'poi' ? 'Jump to highlight' : segment.actionType === 'mute' ? 'Mute' : 'Skip';
     const text = segment.actionType === 'poi' ? verb : `${verb} ${categories[segment.category].label.toLowerCase()}`;
@@ -479,14 +519,22 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
 
   function hidePrompt() {
     promptSegment = undefined;
+    promptKey = '';
     delete prompt.dataset.visible;
   }
 
   function acceptPrompt() {
     const segment = promptSegment;
     if (!segment || !attachment) return;
+    const kind = promptKind;
     hidePrompt();
-    if (segment.actionType === 'poi') {
+    if (kind === 'upcoming') {
+      unskipped.add(segment.uuid);
+      showToast(`Won't skip this ${categories[segment.category].label.toLowerCase()}`, {
+        label: 'Undo', run: () => { unskipped.delete(segment.uuid); tick(); },
+      });
+      tick();
+    } else if (segment.actionType === 'poi') {
       highlightHandled = true;
       const from = attachment.video.currentTime;
       attachment.video.currentTime = segment.start;
@@ -606,6 +654,7 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
       segment.votes += after - before;
       if (next === 20) votes.delete(segment.uuid);
       else votes.set(segment.uuid, type);
+      void saveVote(segment.uuid, next === 20 ? undefined : type);
       if (next === 0 && isTimed(segment) && resultSegment === segment && notice.dataset.visible === 'true') {
         // A downvote from the notice means "that was not a sponsor": go back to it.
         unskip(segment);
@@ -619,6 +668,7 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
       for (const control of controls) control.disabled = false;
       mark();
       renderSegmentsCount();
+      renderDuration();
       if (!panel.hidden) renderPanel();
     }
   }
@@ -711,14 +761,90 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
     if (chapter.parentElement !== display) display.append(chapter);
   }
 
+  /** Total time of the segments you skip or get a skip button for, counting overlaps once. */
+  function skippedSeconds() {
+    const total = attachment?.video.duration;
+    if (!total || !Number.isFinite(total)) return 0;
+    const ranges = active().filter((segment) => segment.actionType === 'skip' && !rejected(segment)
+      && (modeOf(segment) === 'auto' || modeOf(segment) === 'manual'))
+      .map((segment) => [segment.start, Math.min(segment.end, total)] as const)
+      .filter(([start, end]) => end > start)
+      .sort((a, b) => a[0] - b[0]);
+    let sum = 0;
+    let reach = 0;
+    for (const [start, end] of ranges) {
+      if (end <= reach) continue;
+      sum += end - Math.max(start, reach);
+      reach = end;
+    }
+    return sum;
+  }
+
+  function renderDuration() {
+    const total = attachment?.video.duration;
+    const skipped = settings.showTimeWithoutSkips && status === 'ready' ? skippedSeconds() : 0;
+    durationText = total && Number.isFinite(total) && skipped >= 1 ? `(${formatTime(total - skipped)})` : '';
+    placeDuration();
+  }
+
+  function placeDuration() {
+    const anchor = attachment?.player.querySelector('.ytp-time-duration');
+    if (!durationText || !anchor || !isCurrentVideo()) {
+      duration.remove();
+      return;
+    }
+    if (duration.textContent !== durationText) duration.textContent = durationText;
+    if (anchor.nextElementSibling !== duration) anchor.after(duration);
+  }
+
+  // Timeline hover label
+
+  function segmentAt(time: number, length: number) {
+    // Points need some slack to be hoverable: half a percent of the video either side.
+    const slack = length * 0.005;
+    const list = active();
+    return list.find((segment) => segment.actionType === 'poi' && Math.abs(segment.start - time) <= slack)
+      ?? list.filter((segment) => isTimed(segment) && segment.start <= time && time < segment.end)
+        .sort((a, b) => (a.end - a.start) - (b.end - b.start))[0];
+  }
+
+  function updateHover(event: PointerEvent) {
+    hoverFrame = 0;
+    if (!attachment || !settings.showMarkers || !isCurrentVideo()) return hideHover();
+    const { player, video } = attachment;
+    const bar = player.querySelector('.ytp-progress-bar');
+    const length = video.duration;
+    if (!bar || !length || !Number.isFinite(length)) return hideHover();
+    const barBox = bar.getBoundingClientRect();
+    if (!barBox.width) return hideHover();
+    const fraction = Math.min(1, Math.max(0, (event.clientX - barBox.left) / barBox.width));
+    const segment = segmentAt(fraction * length, length);
+    if (!segment) return hideHover();
+
+    const dot = element('span', 'yr-sb-dot');
+    dot.style.background = categoryColor(segment.category);
+    const extra = segment.actionType === 'mute' ? ' (muted)' : '';
+    hover.replaceChildren(dot, element('span', undefined, segmentName(segment) + extra));
+    if (hover.parentElement !== player) player.append(hover);
+    // Sit just above YouTube's own preview tooltip when it is showing, otherwise just above the bar.
+    const playerBox = player.getBoundingClientRect();
+    const tip = [...player.querySelectorAll<HTMLElement>('.ytp-tooltip')]
+      .map((node) => node.getBoundingClientRect()).find((box) => box.height > 0 && box.bottom <= barBox.bottom + 1);
+    const top = tip ? Math.min(tip.top, barBox.top) : barBox.top;
+    hover.style.insetBlockEnd = `${playerBox.bottom - top + 6}px`;
+    hover.style.insetInlineStart = `${event.clientX - playerBox.left}px`;
+    hover.dataset.visible = 'true';
+  }
+
+  function hideHover() {
+    delete hover.dataset.visible;
+  }
+
   // Recording new segments
 
   function setDrafts(next: DraftSegment[]) {
     drafts = next;
-    if (attachment) {
-      if (next.length) draftsByVideo.set(attachment.id, next);
-      else draftsByVideo.delete(attachment.id);
-    }
+    if (attachment) void saveDrafts(attachment.id, next);
     renderMarkers();
     renderSegmentsCount();
     if (!panel.hidden) renderPanel();
@@ -737,6 +863,10 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
     } else {
       const start = Math.min(recordingStart, now);
       const end = Math.max(recordingStart, now);
+      if (end - start < 0.5) {
+        showToast('Play to where the segment ends, then mark it again');
+        return;
+      }
       recordingStart = undefined;
       if (drafts.length >= maxDrafts) {
         showToast(`Submit or delete your ${maxDrafts} new segments first`);
@@ -959,7 +1089,7 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
     if (draft.actionType === 'chapter') {
       const name = element('input', 'yr-sb-input yr-sb-wide');
       name.type = 'text';
-      name.maxLength = maxChapterName;
+      name.maxLength = maxDescription;
       name.placeholder = 'Chapter name';
       name.value = draft.description;
       name.setAttribute('aria-label', 'Chapter name');
@@ -1068,6 +1198,7 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
     renderSegmentsCount();
     renderMarkers();
     renderLabel();
+    renderDuration();
     if (!panel.hidden) renderPanel();
   }
 
@@ -1131,7 +1262,7 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
     if (isEditable(target) || (target instanceof HTMLElement && target.closest('.yr-sb-panel, .yr-sb-notice, .yr-sb-prompt, .yr-sb-toast'))) return;
     const pressed = shortcutFromEvent(event);
     if (!pressed) return;
-    if (pressed === settings.skipShortcut && promptSegment) {
+    if (pressed === settings.skipShortcut && promptSegment && promptKind === 'action') {
       event.preventDefault();
       event.stopPropagation();
       acceptPrompt();
@@ -1143,6 +1274,15 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
   }, { capture: true, signal: lifetime.signal });
 
   applySettings();
+  void pruneDrafts();
+  void loadVotes().then((saved) => {
+    // Votes cast in this tab before loading finished are newer, so they win.
+    votes = new Map([...saved, ...votes]);
+    render();
+    tick();
+  }, (error) => {
+    if (browser.runtime?.id) console.error('Could not read your SponsorBlock votes', error);
+  });
 
   function detach() {
     closePanel();
@@ -1155,6 +1295,9 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
     highlightTimer = 0;
     placeFrame = 0;
     restoreMute();
+    draftToken++;
+    window.cancelAnimationFrame(hoverFrame);
+    hoverFrame = 0;
     attachment?.controller.abort();
     attachment?.observer.disconnect();
     attachment = undefined;
@@ -1173,7 +1316,8 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
     hideToast();
     delete label.dataset.uuid;
     refreshRecordButton();
-    for (const node of [toggle, record, markers, panel, notice, prompt, toast, label, chapter]) node.remove();
+    durationText = '';
+    for (const node of [toggle, record, markers, panel, notice, prompt, toast, label, chapter, duration, hover]) node.remove();
   }
 
   return {
@@ -1195,11 +1339,30 @@ export function mountSponsorBlock(initial: SponsorBlockSettings) {
       const controller = new AbortController();
       const observer = new MutationObserver(schedulePlace);
       attachment = { player, video, id, controller, observer };
-      drafts = draftsByVideo.get(id) ?? [];
+      drafts = [];
+      const token = ++draftToken;
+      void loadDrafts(id).then((saved) => {
+        if (token !== draftToken || !saved.length) return;
+        // Keep anything you marked while the saved segments were loading.
+        setDrafts([...saved, ...drafts].slice(0, maxDrafts));
+      }, (error) => {
+        if (browser.runtime?.id) console.error('Could not read your new SponsorBlock segments', error);
+      });
       const options = { signal: controller.signal };
-      for (const type of ['timeupdate', 'playing', 'seeked', 'ratechange', 'pause']) video.addEventListener(type, tick, options);
-      video.addEventListener('durationchange', renderMarkers, options);
-      video.addEventListener('loadedmetadata', renderMarkers, options);
+      // 'seeking' acts the moment you jump into a segment, before YouTube has buffered the new spot.
+      for (const type of ['timeupdate', 'playing', 'seeking', 'seeked', 'ratechange', 'pause']) video.addEventListener(type, tick, options);
+      video.addEventListener('durationchange', render, options);
+      video.addEventListener('loadedmetadata', render, options);
+      player.addEventListener('pointermove', (event) => {
+        if (!(event.target instanceof Element) || !event.target.closest('.ytp-progress-bar-container')) {
+          hideHover();
+          return;
+        }
+        window.cancelAnimationFrame(hoverFrame);
+        // Wait a frame so YouTube has moved its own tooltip before we line up with it.
+        hoverFrame = window.requestAnimationFrame(() => updateHover(event));
+      }, options);
+      player.addEventListener('pointerleave', hideHover, options);
       // YouTube and other plugins rebuild the toolbar and title, so re-insert our parts when they disappear.
       observer.observe(chrome, { childList: true, subtree: true });
       placePlayerUi();

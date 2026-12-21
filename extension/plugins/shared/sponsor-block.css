@@ -2,7 +2,7 @@
  * Everything here sits on top of video, so it keeps the fixed dark palette Timeline Bookmarks uses.
  * Category colours read `--sb-category-<id>`, the variables the Custom Colors theme already sets.
  */
-.yr-sb-button, .yr-sb-panel, .yr-sb-notice, .yr-sb-prompt, .yr-sb-toast, .yr-sb-markers, .yr-sb-label { --yr-sb-accent: #00d400; }
+.yr-sb-button, .yr-sb-panel, .yr-sb-notice, .yr-sb-prompt, .yr-sb-toast, .yr-sb-markers, .yr-sb-label, .yr-sb-hover { --yr-sb-accent: #00d400; }
 
 /* Not a .ytp-button: YouTube and other plugins resize and restyle every .ytp-button and its svg. */
 .html5-video-player .yr-sb-button.yr-sb-button {
@@ -324,6 +324,8 @@
 }
 .yr-sb-prompt-button:hover { background: rgb(40 40 44 / 95%); border-color: var(--yr-sb-accent); }
 .yr-sb-prompt-button svg { inline-size: 20px; block-size: 20px; fill: currentcolor; }
+.yr-sb-prompt-button { font-variant-numeric: tabular-nums; }
+.yr-sb-prompt-action { color: var(--yr-sb-accent); font-weight: 600; }
 .yr-sb-prompt-close {
   display: grid;
   place-items: center;
@@ -394,8 +396,29 @@
 }
 .yr-sb-label:hover { background: color-mix(in srgb, var(--yr-sb-label, var(--yr-sb-accent)) 30%, transparent); }
 
-/* Current SponsorBlock chapter next to the time. */
+/* Current SponsorBlock chapter and the length without segments, next to the time. */
 .yr-sb-chapter { margin-inline-start: 6px; white-space: nowrap; }
+.yr-sb-duration { margin-inline-start: 4px; opacity: 0.75; white-space: nowrap; }
+
+/* Segment name above the timeline while hovering it. */
+.yr-sb-hover {
+  position: absolute;
+  z-index: 74;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgb(24 24 27 / 92%);
+  color: #fff;
+  font: 500 12px/18px Roboto, Arial, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%);
+}
+.yr-sb-hover[data-visible='true'] { opacity: 1; }
+.yr-sb-hover .yr-sb-dot { inline-size: 8px; block-size: 8px; }
 
 @keyframes yr-sb-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes yr-sb-pulse { 50% { opacity: 0.45; } }

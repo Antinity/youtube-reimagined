@@ -77,6 +77,12 @@ export const guidelinesUrl = 'https://wiki.sponsor.ajay.app/w/Guidelines';
 const hashPrefixLength = 5;
 const userIdKey = 'sponsor-block:user-id';
 const statsKey = 'sponsor-block:stats';
+const votesKey = 'sponsor-block:votes';
+const draftPrefix = 'sponsor-block:drafts:';
+const maxStoredVotes = 2000;
+const draftLifetime = 30 * 86_400_000;
+export const maxDrafts = 20;
+export const maxDescription = 120;
 const maxMessageLength = 300;
 
 async function sha256Hex(text: string) {
@@ -242,18 +248,93 @@ function readStats(value: unknown): SkipStats {
   };
 }
 
-let statsWrites: Promise<unknown> = Promise.resolve();
+// Everything below is kept on this device, outside the `plugin:` prefix, so resetting preferences keeps it.
+// Writes go through one queue so read-modify-write updates from the same tab never overwrite each other.
+let writes: Promise<unknown> = Promise.resolve();
+
+function enqueue(message: string, task: () => Promise<unknown>) {
+  writes = writes.then(task).catch((error) => {
+    // After an extension reload, storage calls fail in old tabs; only report errors while the context is live.
+    if (browser.runtime?.id) console.error(message, error);
+  });
+  return writes;
+}
 
 export async function loadStats() {
   return readStats((await browser.storage.local.get(statsKey))[statsKey]);
 }
 
 export function recordSkip(seconds: number) {
-  statsWrites = statsWrites.then(async () => {
+  return enqueue('Could not save SponsorBlock stats', async () => {
     const stats = await loadStats();
     await browser.storage.local.set({ [statsKey]: { skips: stats.skips + 1, seconds: stats.seconds + Math.max(0, seconds) } });
-  }).catch((error) => {
-    if (browser.runtime?.id) console.error('Could not save SponsorBlock stats', error);
   });
-  return statsWrites;
+}
+
+/** Your votes by segment ID, so a segment you downvoted stays unskipped after a reload. */
+export async function loadVotes() {
+  const stored = (await browser.storage.local.get(votesKey))[votesKey];
+  const votes = new Map<string, 0 | 1>();
+  if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
+    for (const [uuid, value] of Object.entries(stored)) {
+      if (uuid && (value === 0 || value === 1)) votes.set(uuid, value);
+    }
+  }
+  return votes;
+}
+
+export function saveVote(uuid: string, value: 0 | 1 | undefined) {
+  return enqueue('Could not save your SponsorBlock vote', async () => {
+    const votes = await loadVotes();
+    votes.delete(uuid);
+    if (value !== undefined) votes.set(uuid, value);
+    // Oldest votes go first once the limit is reached; insertion order is vote order.
+    const kept = [...votes].slice(-maxStoredVotes);
+    await browser.storage.local.set({ [votesKey]: Object.fromEntries(kept) });
+  });
+}
+
+function readDraft(value: unknown): DraftSegment | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const { category, actionType, start, end, description } = value as Record<string, unknown>;
+  if (!isCategory(category) || typeof actionType !== 'string'
+    || !(categories[category].actions as readonly string[]).includes(actionType)) return undefined;
+  if (typeof start !== 'number' || typeof end !== 'number' || !Number.isFinite(start) || !Number.isFinite(end)
+    || start < 0 || end < 0) return undefined;
+  return {
+    category,
+    actionType: actionType as ActionType,
+    start,
+    end,
+    description: typeof description === 'string' ? description.slice(0, maxDescription) : '',
+  };
+}
+
+const draftKey = (videoId: string) => `${draftPrefix}${videoId}`;
+
+/** Segments you marked but have not submitted yet, per video. */
+export async function loadDrafts(videoId: string) {
+  const stored = (await browser.storage.local.get(draftKey(videoId)))[draftKey(videoId)] as { drafts?: unknown } | undefined;
+  return Array.isArray(stored?.drafts) ? stored.drafts.flatMap((item) => readDraft(item) ?? []).slice(0, maxDrafts) : [];
+}
+
+export function saveDrafts(videoId: string, drafts: readonly DraftSegment[]) {
+  const key = draftKey(videoId);
+  const snapshot = drafts.slice(0, maxDrafts).map((draft) => ({ ...draft }));
+  return enqueue('Could not save your new SponsorBlock segments', () => (snapshot.length
+    ? browser.storage.local.set({ [key]: { saved: Date.now(), drafts: snapshot } })
+    : browser.storage.local.remove(key)));
+}
+
+/** Forgets unsent segments that were last changed more than a month ago. */
+export function pruneDrafts() {
+  return enqueue('Could not clean up old SponsorBlock segments', async () => {
+    const cutoff = Date.now() - draftLifetime;
+    const stale = Object.entries(await browser.storage.local.get(null)).flatMap(([key, value]) => {
+      if (!key.startsWith(draftPrefix)) return [];
+      const saved = (value as { saved?: unknown } | undefined)?.saved;
+      return typeof saved === 'number' && saved >= cutoff ? [] : [key];
+    });
+    if (stale.length) await browser.storage.local.remove(stale);
+  });
 }
