@@ -7,6 +7,7 @@ import { themeSettingsKey } from '@/theme-engine/settings';
 import { themeApplicationErrorKey } from '@/theme-engine/diagnostics';
 import type { ValidatedBackup } from './validate';
 import { refreshUserScriptsMessage, userScriptAccess } from '@/plugin-engine/user-scripts';
+import { byTime, maxBookmarks, readBookmarks, storageKey as bookmarkKey, storagePrefix as bookmarksPrefix } from '@/plugins/shared/timeline-bookmarks-store';
 import { appearanceKey, pauseModsKey } from './preferences';
 
 export type RestoreMode = 'merge' | 'replace';
@@ -58,6 +59,17 @@ function restoreChanges(previous: Readonly<Record<string, unknown>>, backup: Val
       }
     }
     for (const [key, value] of Object.entries(item.settings)) next[settingKey(item.id, key)] = value;
+  }
+
+  if (backup.bookmarks) {
+    if (replace) {
+      for (const key of Object.keys(previous)) if (key.startsWith(bookmarksPrefix)) next[key] = null;
+    }
+    for (const [videoId, items] of Object.entries(backup.bookmarks)) {
+      const merged = new Map(replace ? [] : readBookmarks(previous[bookmarkKey(videoId)]).map((item) => [item.id, item]));
+      for (const item of items) merged.set(item.id, item);
+      next[bookmarkKey(videoId)] = [...merged.values()].sort(byTime).slice(0, maxBookmarks);
+    }
   }
 
   const themes = new Map((replace ? [] : installedThemes(previous)).map((theme) => [theme.metadata.id, theme]));

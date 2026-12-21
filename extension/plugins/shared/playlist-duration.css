@@ -1,0 +1,12 @@
+.yr-pd-label {
+  display: block;
+  margin-block-start: 4px;
+  color: var(--yt-sys-color-baseline--text-secondary, var(--yt-spec-text-secondary, #606060));
+  font: 500 1.4rem/2rem Roboto, Arial, sans-serif;
+}
+.yr-pd-label.yr-pd-panel {
+  display: inline;
+  margin: 0 0 0 4px;
+  font: inherit;
+}
+.yr-pd-label.yr-pd-panel::before { content: '· '; }

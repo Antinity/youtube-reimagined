@@ -9,6 +9,7 @@ import { validateThemeImport } from '@/theme-engine/import';
 import { isValidThemeValue } from '@/theme-engine/settings';
 import type { ThemePreview } from '@/theme-engine/preview';
 import type { Backup } from './backup';
+import { readBookmarks, videoIdPattern, type Bookmark } from '@/plugins/shared/timeline-bookmarks-store';
 import { isAppearance } from './preferences';
 
 export type ValidatedBackup = Backup & { pluginSources: Map<string, PluginImportCandidate> };
@@ -59,6 +60,24 @@ function moduleFiles(item: Record<string, unknown>, path: string, bundled: boole
   }
   if (bundled && item.module !== undefined) throw new Error(`${path}.module: cannot overwrite bundled module "${item.id}".`);
   return item.module;
+}
+
+function bookmarks(value: unknown): Record<string, Bookmark[]> {
+  const result: Record<string, Bookmark[]> = {};
+  for (const [videoId, items] of Object.entries(record(value, 'bookmarks'))) {
+    if (!videoIdPattern.test(videoId)) throw new Error(`bookmarks.${videoId}: expected an 11-character video ID.`);
+    const path = `bookmarks.${videoId}`;
+    for (const [index, item] of list(items, path).entries()) {
+      const bookmark = record(item, `${path}[${index}]`);
+      if (typeof bookmark.id !== 'string') throw new Error(`${path}[${index}].id: expected a string.`);
+      if (typeof bookmark.time !== 'number' || !Number.isFinite(bookmark.time) || bookmark.time < 0) {
+        throw new Error(`${path}[${index}].time: expected a non-negative number.`);
+      }
+    }
+    const clean = readBookmarks(items);
+    if (clean.length) result[videoId] = clean;
+  }
+  return result;
 }
 
 export async function validateBackup(source: string): Promise<ValidatedBackup> {
@@ -160,5 +179,7 @@ export async function validateBackup(source: string): Promise<ValidatedBackup> {
   if (selected !== null && !themeIds.has(selected) && !bundledThemes.some(({ metadata }) => metadata.id === selected)) {
     throw new Error('preferences.selectedTheme: the selected theme is missing from the backup and bundled themes.');
   }
-  return { version: 1, preferences: { selectedTheme: selected, appearance, pauseMods }, plugins, themes, pluginSources };
+  const savedBookmarks = backup.bookmarks === undefined ? undefined : bookmarks(backup.bookmarks);
+  return { version: 1, preferences: { selectedTheme: selected, appearance, pauseMods }, plugins, themes,
+    ...(savedBookmarks ? { bookmarks: savedBookmarks } : {}), pluginSources };
 }

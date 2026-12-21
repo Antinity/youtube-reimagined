@@ -64,6 +64,35 @@ ZIP the `soft-accents` folder itself so it is the archive’s only top-level ent
 
 To bundle a theme, add its folder to [`extension/themes/`](../extension/themes/) and [run the extension in dev mode](development.md). See [Custom Colors](../extension/themes/custom-colors/) for a bundled example.
 
-## Existing standalone themes
+To share a theme through the popup’s **Discover** page, save it as a [single-file theme](#single-file-themes) and see [Share a plugin or theme](sharing.md).
 
-The importer also accepts `.css` or `.theme.css` with a leading `@layer yr-theme` metadata block or a legacy `/* ==Theme== … ==/Theme== */` JSON header. If you are converting an existing theme to a folder, put its metadata in `metadata.js` and the remaining style rules in `theme.css`. Keep the same ID and setting keys to preserve preferences when replacing it.
+## Single-file themes
+
+The importer also accepts one `.css` or `.theme.css` file that starts with an `@layer yr-theme` metadata block. Community themes in [Discover](sharing.md) use this format. Put the metadata in `:root`, add each setting as a `#setting-id` rule, and write the theme’s styles after the block.
+
+```css
+@layer yr-theme {
+    :root {
+        --id: "soft-accents";
+        --name: "Soft Accents";
+        --description: "Add a color accent to the YouTube masthead.";
+        --version: "1.0.0";
+        --authors: "Your Name";
+        --schema-version: 1;
+    }
+
+    #accent {
+        --type: color;
+        --label: "Accent color";
+        --default: #794f9e;
+    }
+}
+
+#masthead-container {
+    border-bottom: 3px solid var(--yr-theme-accent, #794f9e);
+}
+```
+
+Quote text values. List several authors as `"Ada", "Grace"`. Group settings with a `.group-id` rule that has a `--label` and contains its settings. Write select choices as `--choices: compact "Compact", wide "Wide";`. Comments may come before the block. The block itself is metadata only and never reaches the page.
+
+The importer still accepts a legacy `/* ==Theme== … ==/Theme== */` JSON header at the start of the file. If you are converting a single-file theme to a folder, put its metadata in `metadata.js` and the remaining style rules in `theme.css`. Keep the same ID and setting keys to preserve preferences when replacing it.

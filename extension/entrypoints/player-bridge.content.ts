@@ -1,4 +1,5 @@
 import { youtubePlayerMatches } from '@/youtube';
+import { describeTrack, pickOriginalTrack } from '@/plugins/shared/playback-behavior';
 
 interface YouTubePlayer extends HTMLElement {
   getVideoData?(): { video_id?: string } | null;
@@ -8,6 +9,9 @@ interface YouTubePlayer extends HTMLElement {
   setVolume?(level: number): void;
   isMuted?(): boolean;
   unMute?(): void;
+  getAvailableAudioTracks?(): unknown[];
+  getAudioTrack?(): unknown;
+  setAudioTrack?(track: unknown): void;
 }
 
 const heights = new Map(Object.entries({
@@ -46,6 +50,17 @@ export default defineContentScript({
           if (unmute === 'unmute') player.unMute?.();
           request.preventDefault();
         }
+        if (command === 'original-audio' && player.getAvailableAudioTracks && player.setAudioTrack) {
+          const tracks = player.getAvailableAudioTracks();
+          const index = Array.isArray(tracks) ? pickOriginalTrack(tracks.map(describeTrack)) : -1;
+          if (index >= 0) {
+            const wanted = tracks[index];
+            const current = player.getAudioTrack?.();
+            const same = describeTrack(current).id !== '' && describeTrack(current).id === describeTrack(wanted).id;
+            if (!same) player.setAudioTrack(wanted);
+            player.dispatchEvent(new CustomEvent('yr:player-response', { detail: same ? 'ok' : 'set' }));
+          }
+        }
         if (command === 'quality' && player.setPlaybackQualityRange) {
           const quality = value === 'auto' ? 'auto' : closestQuality(player.getAvailableQualityLevels?.(), value);
           if (!quality) return;
@@ -56,8 +71,27 @@ export default defineContentScript({
         // The element can exist before YouTube attaches its player methods.
       }
     }, { signal: listeners.signal });
+
+    // Page data that only the page world can read. The URL of a channel opened by its handle does not
+    // contain the channel ID, and YouTube leaves the canonical link stale after in-page navigation.
+    document.addEventListener('yr:page-request', (request) => {
+      if (!(request instanceof CustomEvent) || request.detail !== 'channel-id') return;
+      try {
+        const browse = document.querySelector<HTMLElement & { data?: ChannelResponse }>('ytd-browse[page-subtype="channels"]:not([hidden])');
+        const id = browse?.data?.metadata?.channelMetadataRenderer?.externalId;
+        if (typeof id === 'string' && /^UC[\w-]{22}$/.test(id)) {
+          document.dispatchEvent(new CustomEvent('yr:page-response', { detail: id }));
+        }
+      } catch {
+        // YouTube may not have attached the page data yet.
+      }
+    }, { signal: listeners.signal });
   },
 });
+
+interface ChannelResponse {
+  metadata?: { channelMetadataRenderer?: { externalId?: unknown } };
+}
 
 function closestQuality(levels: string[] | undefined, requested: string) {
   const target = Number(requested);

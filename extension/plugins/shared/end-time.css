@@ -1,0 +1,6 @@
+.yr-et-label {
+  margin-inline-start: 8px;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+.yr-et-label[hidden] { display: none; }

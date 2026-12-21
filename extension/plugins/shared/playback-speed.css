@@ -1,0 +1,28 @@
+.yr-ps-presets {
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+  align-items: center;
+  gap: 2px;
+  margin-inline: 4px;
+}
+.html5-video-player .yr-ps-presets .yr-ps-preset {
+  all: unset;
+  box-sizing: border-box;
+  min-inline-size: 34px;
+  block-size: 26px;
+  padding: 0 6px;
+  border-radius: 13px;
+  color: #fff;
+  font: 500 13px/26px Roboto, Arial, sans-serif;
+  text-align: center;
+  opacity: 0.8;
+  cursor: pointer;
+}
+.html5-video-player .yr-ps-presets .yr-ps-preset:hover { background: rgb(255 255 255 / 14%); opacity: 1; }
+.html5-video-player .yr-ps-presets .yr-ps-preset:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.html5-video-player .yr-ps-presets .yr-ps-preset[aria-pressed='true'] {
+  background: rgb(255 255 255 / 22%);
+  font-weight: 700;
+  opacity: 1;
+}

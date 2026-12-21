@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { browser } from 'wxt/browser';
 import { discoverPlugins, type Plugin, type PluginMetadata, type PluginOption, type PluginOptionValue } from '@/plugin-engine';
 import {
@@ -11,7 +11,8 @@ import {
 import { refreshUserScriptsMessage, userScriptAccess } from '@/plugin-engine/user-scripts';
 import { AddPage } from './AddPage';
 import { AboutPage } from './AboutPage';
-import { BrowsePage } from './BrowsePage';
+import { BookmarksPage, useTimelineBookmarks } from './BookmarksPage';
+import { timelineBookmarksPluginId } from './bookmarks-data';
 import { appearanceKey, pauseModsKey, readAppearance } from '@/data/preferences';
 import ThemeManagement from './ThemeManagement';
 import { Settings } from './Settings';
@@ -21,6 +22,9 @@ import { useConfirm } from './Confirm';
 import { ModuleDetails } from './ModuleDetails';
 import { Checkbox } from './Options';
 import { youtubeSubscriptionsUrl } from '@/youtube';
+
+// The catalog client pulls in the module validators, so load it only when Discover opens.
+const DiscoverPage = lazy(() => import('./DiscoverPage').then(({ DiscoverPage }) => ({ default: DiscoverPage })));
 
 export default function App() {
   const [page, setPage] = useState<Page>('plugins');
@@ -35,6 +39,7 @@ export default function App() {
   const [error, setError] = useState('');
   const [accessError, setAccessError] = useState(userScriptAccess);
   const appearance = readAppearance(preferences);
+  const { videos: bookmarkVideos, error: bookmarksError } = useTimelineBookmarks();
 
   useEffect(() => watchPluginStorage([appearanceKey, pauseModsKey], setPreferences,
     (cause) => setError(`Could not read preferences. ${String(cause)}`)), []);
@@ -128,10 +133,20 @@ export default function App() {
     `${plugin.name} ${plugin.description}`.toLowerCase().includes(query.trim().toLowerCase()));
   const detailPlugin = entries?.find(({ plugin }) => plugin.id === detail);
 
+  // Shown while the plugin is on, and while saved bookmarks remain after it is turned off.
+  const showBookmarks = values?.[enabledKey(timelineBookmarksPluginId)] === true || Boolean(bookmarkVideos?.length);
+  const visiblePage: Page = page === 'bookmarks' && values && bookmarkVideos && !showBookmarks ? 'plugins' : page;
+
   function navigate(next: Page) {
     setDetail(undefined);
     setTransfer(undefined);
     setPage(next);
+  }
+
+  // Lands on an installed module's detail panel. Plugins and themes both key their details by module ID.
+  function openModule(kind: 'plugin' | 'theme', id: string) {
+    navigate(kind === 'plugin' ? 'plugins' : 'themes');
+    setDetail(id);
   }
 
   function openTransfer(kind: 'mods' | 'settings') {
@@ -182,9 +197,9 @@ export default function App() {
   const back = detail ? () => setDetail(undefined) : transfer
     ? () => navigate(transfer === 'mods' ? 'settings' : 'add') : undefined;
 
-  return <Shell page={page} panel={detail ?? transfer} navigate={navigate} back={back}>
-    {error && <p className="notice error" role="alert">{error}</p>}
-    {page === 'plugins' && <section className="page">
+  return <Shell page={visiblePage} panel={detail ?? transfer} navigate={navigate} back={back} showBookmarks={showBookmarks}>
+    {(error || bookmarksError) && <p className="notice error" role="alert">{error || bookmarksError}</p>}
+    {visiblePage === 'plugins' && <section className="page">
       <h1 className="visually-hidden">Plugins</h1>
       {hasInstalled && accessError && <div className="notice" role="status"><p>{accessError}</p>
         <button onClick={checkAccess}>Check access</button></div>}
@@ -197,7 +212,12 @@ export default function App() {
         </>}
     </section>}
     {page === 'themes' && <ThemeManagement detail={detail} openDetail={setDetail} closeDetail={() => setDetail(undefined)} />}
-    {page === 'browse' && <BrowsePage />}
+    {page === 'discover' && <Suspense fallback={<section className="page"><h1 className="visually-hidden">Discover</h1>
+      <p role="status">Loading Discover…</p></section>}>
+      <DiscoverPage detail={detail} openDetail={setDetail} closeDetail={() => setDetail(undefined)} openModule={openModule} />
+    </Suspense>}
+    {visiblePage === 'bookmarks' && (bookmarkVideos ? <BookmarksPage videos={bookmarkVideos} />
+      : <section className="page"><h1 className="visually-hidden">Bookmarks</h1><p role="status">Loading bookmarks…</p></section>)}
     {page === 'add' && <AddPage key={transfer ?? 'add'} modsOnly={transfer === 'mods'} openSettings={() => openTransfer('settings')} />}
     {page === 'settings' && <Settings values={preferences} focusImport={transfer === 'settings'} openMods={() => openTransfer('mods')} />}
     {page === 'about' && <AboutPage />}

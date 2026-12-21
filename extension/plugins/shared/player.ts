@@ -1,7 +1,8 @@
 import type { PluginContext } from '@/plugin-engine';
 
 const playerSelector = '#movie_player.html5-video-player, #player .html5-video-player';
-const shortsPlayerSelector = ':is(ytd-reel-video-renderer, ytm-reel-video-renderer)[is-active] .html5-video-player';
+// Older Shorts markup flags the active reel with [is-active]; newer markup has a single #shorts-player.
+const shortsPlayerSelector = ':is(ytd-reel-video-renderer, ytm-reel-video-renderer)[is-active] .html5-video-player, ytd-shorts #shorts-player.html5-video-player';
 
 export function requestPlayer(player: Element, command: string) {
   return !player.dispatchEvent(new CustomEvent('yr:player-request', {
@@ -18,6 +19,11 @@ function readPlayerResponse(player: HTMLElement, command: string) {
   requestPlayer(player, command);
   player.removeEventListener('yr:player-response', receive);
   return response;
+}
+
+/** Sends a command to the page player and returns its reply, or undefined when it did not answer. */
+export function requestPlayerResponse(player: HTMLElement, command: string) {
+  return readPlayerResponse(player, command);
 }
 
 export function getPlayerVolume(player: HTMLElement, video: HTMLVideoElement) {

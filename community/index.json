@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "modules": [
+    {
+      "kind": "plugin",
+      "id": "calm-thumbnails",
+      "name": "Calm Thumbnails",
+      "description": "Desaturate and dim video thumbnails so feeds feel calmer. Hover a video to see it in full color.",
+      "version": "1.0.0",
+      "authors": [
+        "YouTube Reimagined"
+      ],
+      "path": "plugins/calm-thumbnails/plugin.js",
+      "sha256": "6395e903e383c92c6ba303529ae871620d78cb297272c0bb4a80388f900b6895",
+      "size": 1906,
+      "license": "GPL-3.0-only"
+    },
+    {
+      "kind": "theme",
+      "id": "espresso",
+      "name": "Espresso",
+      "description": "Warm coffee-brown surfaces, cream text and an amber accent. Applies when YouTube's appearance is set to Dark.",
+      "version": "1.0.0",
+      "authors": [
+        "YouTube Reimagined"
+      ],
+      "path": "themes/espresso/theme.css",
+      "sha256": "0eddf2dd174e361ad5232a04662ba90ea2f273a276300a839f4bb37d7fec8429",
+      "size": 3583,
+      "license": "GPL-3.0-only"
+    }
+  ]
+}

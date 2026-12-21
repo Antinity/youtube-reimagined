@@ -1,0 +1,44 @@
+.yr-wt-badge {
+  --yr-wt-text: var(--yt-sys-color-baseline--text-primary, var(--yt-spec-text-primary, #0f0f0f));
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  box-sizing: border-box;
+  block-size: 32px;
+  margin-inline-end: 8px;
+  padding-inline: 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--yr-wt-text) 10%, transparent);
+  color: var(--yr-wt-text);
+  font: 500 14px/20px Roboto, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.yr-wt-notice {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  z-index: 70;
+  box-sizing: border-box;
+  inline-size: min(360px, calc(100% - 32px));
+  padding: 20px;
+  border-radius: 12px;
+  background: rgb(15 15 15 / 92%);
+  color: #fff;
+  font: 400 15px/22px Roboto, Arial, sans-serif;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.yr-wt-notice p { margin: 0 0 16px; }
+.yr-wt-notice button {
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  color: #0f0f0f;
+  font: 500 14px/20px Roboto, Arial, sans-serif;
+  cursor: pointer;
+}
+.yr-wt-notice button:focus-visible { outline: 2px solid #3ea6ff; outline-offset: 2px; }

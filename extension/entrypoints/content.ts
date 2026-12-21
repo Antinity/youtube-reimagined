@@ -4,6 +4,7 @@ import { createPluginRuntime, listenForPluginNavigation } from '@/plugin-engine/
 import { enabledKey, pluginStorageKeys, readPluginSettings, watchPluginStorage } from '@/plugin-engine/storage';
 import { youtubePlayerMatches } from '@/youtube';
 import { pauseModsKey } from '@/data/preferences';
+import { clearPerformanceFlags } from '@/plugins/shared/performance-mode';
 
 const embedPlugins = new Set(['default-video-quality', 'default-volume', 'scroll-to-change-speed', 'scroll-to-change-volume']);
 
@@ -26,9 +27,13 @@ export default defineContentScript({
     });
     const unwatch = watchPluginStorage([pauseModsKey, ...plugins.flatMap(pluginStorageKeys)], (values) => {
       if (ctx.isInvalid) return;
+      const active = (id: string) => values[pauseModsKey] !== true && values[enabledKey(id)] === true;
       for (const plugin of plugins) {
-        runtime.update(plugin, values[pauseModsKey] !== true && values[enabledKey(plugin.id)] === true, readPluginSettings(plugin, values));
+        runtime.update(plugin, active(plugin.id), readPluginSettings(plugin, values));
       }
+      // Performance Mode leaves a page flag for its document-start guard. Clear it if the plugin was
+      // turned off while no YouTube tab was open, so the next load plays every format again.
+      if (!embedded && !active('performance-mode')) clearPerformanceFlags();
     }, (error) => {
       if (ctx.isValid) console.error('Could not read plugin storage', error);
     });

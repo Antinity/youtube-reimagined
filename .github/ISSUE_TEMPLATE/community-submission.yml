@@ -1,0 +1,87 @@
+name: Share a plugin or theme
+description: Submit a plugin or theme for the Discover catalog without opening a pull request.
+title: "[Community]: "
+labels: ["community-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing your work. Read [Share a plugin or theme](https://github.com/Antinity/youtube-reimagined/blob/main/docs/sharing.md) first. A maintainer reviews the file and adds it to the catalog if it is accepted.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Plugin
+        - Theme
+    validations:
+      required: true
+  - type: dropdown
+    id: submission
+    attributes:
+      label: New module or update
+      options:
+        - New module
+        - Update to a listed module
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      description: The `name` in the module's metadata.
+      placeholder: Calm Thumbnails
+    validations:
+      required: true
+  - type: input
+    id: id
+    attributes:
+      label: ID
+      description: The `id` in the module's metadata. Lowercase letters and digits separated by single hyphens.
+      placeholder: calm-thumbnails
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The `version` in the module's metadata. Raise it for every update.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What the module does. Mention anything it changes outside YouTube's appearance and any service it contacts.
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Module file
+      description: |
+        Link to the source file, or drag the file into this box. GitHub only accepts some file types as attachments, so rename `plugin.js` to `plugin.txt` or `theme.css` to `theme.txt` if needed. You can also attach a 4:3 preview image (PNG, JPEG, or WebP, up to 1 MB).
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License
+      description: "An SPDX license identifier that allows redistribution, such as MIT. Add it to the file too, for example `// SPDX-License-Identifier: MIT`."
+      placeholder: MIT
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Requirements
+      options:
+        - label: I wrote this module or have permission to share it, and its license allows redistribution.
+          required: true
+        - label: It is one self-contained file with readable source, and it is not minified or obfuscated.
+          required: true
+        - label: It does not load or run remote code, track people, collect data, or show ads.
+          required: true
+        - label: I installed it from this file and tested it on YouTube.
+          required: true

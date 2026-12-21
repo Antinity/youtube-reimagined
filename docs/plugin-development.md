@@ -69,3 +69,5 @@ The importer reads the source without running it. Use a default-exported object 
 Keep side effects inside `activate`. Bundled modules can be loaded outside the page during discovery. Imported plugins run in Chromium’s user-script world and can work with the page DOM. Use the context and hooks above for runtime integration.
 
 To bundle a plugin, place it in [`extension/plugins/`](../extension/plugins/) and [run the extension in dev mode](development.md). Use the bundled [Hide Shorts plugin](../extension/plugins/hide-shorts.plugin.js) as another reference.
+
+To share a plugin with other people through the popup’s **Discover** page, see [Share a plugin or theme](sharing.md).

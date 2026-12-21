@@ -1,0 +1,56 @@
+/*
+ * Shared by Playback Speed, Loop & Repeat, and Screenshot. These are deliberately not .ytp-button: YouTube and
+ * other plugins (such as Old Player Controls) restyle every .ytp-button and svg in the right controls.
+ */
+.html5-video-player .yr-pt-button.yr-pt-button {
+  all: unset !important;
+  box-sizing: border-box !important;
+  display: inline-grid !important;
+  flex: none !important;
+  place-items: center !important;
+  align-self: center !important;
+  inline-size: 40px !important;
+  block-size: 40px !important;
+  vertical-align: middle !important;
+  border-radius: 50% !important;
+  color: #fff !important;
+  font: 600 13px/1 Roboto, Arial, sans-serif !important;
+  cursor: pointer !important;
+}
+.html5-video-player.ytp-big-mode .yr-pt-button.yr-pt-button { inline-size: 48px !important; block-size: 48px !important; }
+.html5-video-player .yr-pt-button.yr-pt-button:hover,
+.html5-video-player .yr-pt-button.yr-pt-button[aria-expanded='true'] { background: rgb(255 255 255 / 14%) !important; }
+.html5-video-player .yr-pt-button.yr-pt-button:focus-visible { outline: 2px solid #fff !important; outline-offset: -2px !important; }
+.html5-video-player .yr-pt-button.yr-pt-button svg {
+  display: block !important;
+  position: static !important;
+  inline-size: 24px !important;
+  block-size: 24px !important;
+  fill: #fff !important;
+  opacity: 0.9 !important;
+  pointer-events: none !important;
+}
+.html5-video-player.ytp-big-mode .yr-pt-button.yr-pt-button svg { inline-size: 28px !important; block-size: 28px !important; }
+.html5-video-player .yr-pt-button.yr-pt-button:hover svg { opacity: 1 !important; }
+.html5-video-player .yr-pt-button.yr-pt-button[data-active] { color: var(--yt-spec-call-to-action, #3ea6ff) !important; }
+.html5-video-player .yr-pt-button.yr-pt-button[data-active] svg { fill: var(--yt-spec-call-to-action, #3ea6ff) !important; }
+
+.yr-pt-toast {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: 72px;
+  z-index: 73;
+  box-sizing: border-box;
+  max-inline-size: calc(100% - 32px);
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgb(24 24 27 / 92%);
+  color: #fff;
+  font: 400 13px/1.4 Roboto, Arial, sans-serif;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.15s;
+}
+.yr-pt-toast[data-visible='true'] { opacity: 1; }
+.ytp-fullscreen .yr-pt-toast { inset-block-end: 96px; }

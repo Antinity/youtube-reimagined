@@ -1,20 +1,26 @@
 // @ts-check
 
+import { isHandle, pickChannelName } from './shared/comment-plus-names';
+
 const commentsSelector = 'ytd-watch-flexy:not([hidden]) ytd-comments:not([hidden])';
 const headerSelector = 'ytd-comments-header-renderer:not([screen-reader-only])';
 const hidden = 'data-yr-comment-search-hidden';
 const searching = 'data-yr-comment-searching';
+const handleAttribute = 'data-yr-comment-handle';
+const nameAttribute = 'data-yr-comment-name';
 
 /** @type {import('../plugin-engine').Plugin} */
 const plugin = {
   id: 'comment-plus',
   name: 'Comment Plus',
-  description: 'Search loaded desktop comments and optionally sort by newest when a video opens.',
-  version: '1.0.0',
+  description: 'Search loaded desktop comments, optionally sort by newest, and optionally show channel names instead of @handles.',
+  version: '1.1.0',
   authors: ['Antinity'],
   options: {
     search: { type: 'boolean', label: 'Show comment search', default: true },
     newest: { type: 'boolean', label: 'Automatically sort by newest', default: true },
+    channelNames: { type: 'boolean', label: 'Show channel names instead of @handles', default: false,
+      tooltip: 'Uses the display name YouTube exposes in the comment itself. Comments without a visible display name keep their @handle.' },
   },
   activate({ settings, onCleanup }) {
     if (location.hostname !== 'www.youtube.com') return;
@@ -78,6 +84,7 @@ const plugin = {
       cancelAnimationFrame(frame);
       stopSorting(true);
       clearFilter(comments);
+      restoreNames(document);
       form.remove();
       style.remove();
     });
@@ -114,6 +121,8 @@ const plugin = {
         form.remove();
         clearFilter(comments);
       }
+      if (settings.channelNames) showNames(comments);
+      else restoreNames(comments);
       if (settings.newest && !sorted && sortAttempts < 2) sortNewest(comments);
     }
 
@@ -135,6 +144,52 @@ const plugin = {
       }
       const message = matches === 1 ? '1 matching thread' : `${matches} matching threads`;
       if (result.textContent !== message) result.textContent = message;
+    }
+
+    /** @param {Element} root */
+    function showNames(root) {
+      for (const author of root.querySelectorAll('#author-text')) {
+        const walker = document.createTreeWalker(author, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (!(node instanceof Text)) continue;
+          const stored = author.getAttribute(handleAttribute);
+          const shown = author.getAttribute(nameAttribute);
+          // A text node we did not write holds a fresh handle (YouTube reused the element).
+          const handle = stored !== null && node.data === shown ? stored : node.data.trim();
+          if (!isHandle(handle)) continue;
+          const comment = author.closest('ytd-comment-view-model, ytd-comment-renderer');
+          const thumbnail = comment?.querySelector('#author-thumbnail');
+          const name = pickChannelName(handle, [
+            thumbnail?.querySelector('img')?.getAttribute('alt'),
+            thumbnail?.querySelector('a, button')?.getAttribute('aria-label'),
+            author.getAttribute('aria-label'),
+            author.getAttribute('title'),
+          ]);
+          if (name) {
+            author.setAttribute(handleAttribute, handle);
+            author.setAttribute(nameAttribute, name);
+            if (node.data !== name) node.data = name;
+          } else if (stored !== null) restoreName(author);
+          break;
+        }
+      }
+    }
+
+    /** @param {ParentNode | null} root */
+    function restoreNames(root) {
+      root?.querySelectorAll(`[${handleAttribute}]`).forEach(restoreName);
+    }
+
+    /** @param {Element} author */
+    function restoreName(author) {
+      const handle = author.getAttribute(handleAttribute);
+      const shown = author.getAttribute(nameAttribute);
+      const walker = document.createTreeWalker(author, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node instanceof Text && handle !== null && node.data === shown) node.data = handle;
+      }
+      author.removeAttribute(handleAttribute);
+      author.removeAttribute(nameAttribute);
     }
 
     /** @param {boolean} close */
@@ -186,6 +241,7 @@ const plugin = {
           sortAttempts = 0;
         }
         settings = next;
+        if (!next.channelNames) restoreNames(document);
         schedule();
       },
     };

@@ -1,0 +1,56 @@
+name: Report a community module
+description: Report a plugin or theme in Discover that is broken, misleading, or harmful.
+title: "[Report]: "
+labels: ["community-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for modules listed in the popup's **Discover** page. For a bundled plugin or theme, open a regular issue instead. If you think a module is harmful, turn it off or remove it in the popup first.
+  - type: input
+    id: id
+    attributes:
+      label: Module ID or name
+      description: Shown on the module's Discover page. The ID is its folder name in `community/`.
+      placeholder: calm-thumbnails
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Plugin
+        - Theme
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: 1.0.0
+  - type: dropdown
+    id: reason
+    attributes:
+      label: Problem
+      options:
+        - It doesn't work or breaks YouTube
+        - It doesn't do what its description says
+        - It collects data, tracks people, or contacts other services
+        - It contains ads or promotions
+        - It copies someone else's work or breaks its license
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened
+      description: Steps, YouTube pages, and what you expected. For a security problem, describe the impact without posting exploit details.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and extension version
+      placeholder: Chrome 140, YouTube Reimagined 1.6.0
