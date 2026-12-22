@@ -60,6 +60,7 @@
 | **Scroll to Change Speed** | Hold Ctrl by default and scroll over the player. Choose the modifier and adjustment size. |
 | **Scroll to Change Volume** | Scroll over selected player quadrants or hold a configurable modifier. The top quadrants are active by default. |
 | **Shorts Controls** | Show a seekable progress bar on Shorts, and choose whether a Short loops, pauses, or moves to the next one when it ends. |
+| **SponsorBlock** | Skip sponsors, intros, subscribe reminders, and other segments the community marked. Choose per category whether to skip automatically, show a skip button, or only mark the timeline. Unskip or vote from the notice after a skip, see community chapters and highlights, and mark and submit your own segments. Uses [SponsorBlock](https://sponsor.ajay.app/) data under CC BY-NC-SA 4.0. |
 | **Subscriptions Manager** | Open your subscriptions, search channels, switch to compact rows, and unsubscribe from selected channels or the full list after confirmation. |
 | **Tab Playback** | Play one YouTube video at a time: starting a video pauses the ones in your other YouTube tabs. Optionally pause when you switch away from a tab and resume when you come back. |
 | **Thumbnail Frames** | Replace clickbait thumbnails with a frame from the start, middle, or end of the video, or blur thumbnails until you hover. |
